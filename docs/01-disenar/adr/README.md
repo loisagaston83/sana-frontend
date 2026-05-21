@@ -13,6 +13,7 @@
 | ADR-0007 | UUIDs generados en cliente para entidades offline | Aceptada |
 | ADR-0008 | Modelo de desarrollo — dev + Claude Code sobre andamio DDE | Aceptada |
 | ADR-0009 | Capa de agentes IA — diseño anticipado para V2 | Aceptada |
+| ADR-0010 | Versión mínima de Node.js (22.12.0) | Aceptada |
 
 ## Reglas
 
