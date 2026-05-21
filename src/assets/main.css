@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  /* Design tokens SANA — pendientes de definición.
+     Cuando se cierre la paleta institucional, agregar acá las
+     variables --color-primary, --color-secondary, etc., así como
+     fuentes y breakpoints custom. */
+}
