@@ -131,6 +131,4 @@ Las cookies de sesión funcionan porque front y back comparten dominio padre. De
 - No reproducir contenido de skills en otros archivos.
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
 <!-- SPECKIT END -->

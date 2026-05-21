@@ -1,50 +1,132 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# SANA Frontend — Constitution
 
-## Core Principles
+Principios y restricciones que gobiernan **todo** el desarrollo del frontend de SANA. Claude Code lee este archivo al inicio de cada sesión.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+Para entender el dominio completo, leer en orden:
+1. `docs/00-descubrir/brief.md` — qué resuelve SANA y para quién.
+2. `docs/00-descubrir/glosario.md` — vocabulario del dominio.
+3. `docs/01-disenar/data-model.md` — forma de los datos que llegan del back.
+4. `docs/01-disenar/moscow.md` — qué entra al MVP y qué no.
+5. `docs/01-disenar/adr/` — decisiones técnicas ya tomadas.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+---
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+## I. Stack y plataforma (no negociable)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- **Framework:** Vue 3 + TypeScript.
+- **Build:** Vite 6.
+- **Estado:** Pinia con `pinia-plugin-persistedstate` solo para stores globales.
+- **Router:** Vue Router 4.
+- **Estilos:** Tailwind CSS + SASS (SASS solo para casos complejos).
+- **HTTP:** Axios con `withCredentials: true` (Sanctum cookie-based).
+- **Testing:** Vitest + Vue Test Utils.
+- **Linting:** ESLint.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+## II. Estructura por features (no negociable)
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Todo código nuevo en `src/features/<nombre>/`:
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+```
+features/<nombre>/
+├── components/          # Solo componentes de este feature
+├── composables/         # Lógica reactiva reutilizable
+├── hooks/               # Hooks de opciones (selects, filtros)
+│   └── use<Nombre>Permissions.ts   # OBLIGATORIO por feature
+├── service/
+│   └── <feature>.api.ts            # Todas las llamadas a la API
+├── types/               # Tipos TypeScript del feature
+├── views/               # Páginas montadas por el router
+└── index.ts             # Barrel export
+```
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Compartido en `src/shared/`. Si un componente lo usan más de un feature, va a `src/shared/components/UI/`.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## III. Auth — Sanctum cookie-based (no negociable)
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+- `withCredentials: true` en Axios. Sin esto nada funciona.
+- Flujo de login: `GET /sanctum/csrf-cookie` antes de `POST /login`. El orden importa.
+- NUNCA guardar tokens en `localStorage` ni `sessionStorage`. La sesión vive en cookie HttpOnly.
+- Logout: destrucción de sesión en el servidor, no limpieza de tokens.
+- Ver skill `auth-sanctum-spa` para el flujo completo.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+## IV. Permisos — siempre via composable (no negociable)
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+El `permissionsStore` es la fuente de verdad. Se hidrata al login con la lista de permisos del backend.
+
+NUNCA evaluar permisos en el template directamente:
+
+```vue
+<!-- MAL -->
+<button v-if="permissionsStore.has('pickup.create')">Nuevo</button>
+
+<!-- BIEN -->
+<button v-if="canCreate">Nuevo</button>
+```
+
+`canCreate` viene del composable `usePickupPermissions()` del feature. Cada feature tiene su propio composable de permisos.
+
+La lógica de permisos se centraliza en el composable. Si mañana "crear" requiere combinación de permisos, se cambia en un solo lugar.
+
+## V. PWA offline — Vista del Recolector (no negociable)
+
+Solo la vista del Recolector funciona offline. Resto del sistema: online-only.
+
+- Service Worker + IndexedDB (Dexie.js o WatermelonDB).
+- Las entidades capturables offline (Pickup, PickupItem, PickupAttachment) se crean con UUID generado en cliente.
+- Queue de sync con retry y backoff al recuperar conectividad.
+- GPS se captura solo en eventos explícitos (tap del usuario), no en background continuo.
+- iOS tiene limitaciones de GPS en background: no asumir que funciona cuando el browser no está en foco.
+
+Ver skill `ejecutar-front` sección PWA offline.
+
+## VI. Operador activo — multi-tenant
+
+El `operatorStore` guarda el operador activo. El interceptor de Axios lo inyecta como header `X-Operator-Id` en cada request.
+
+NUNCA hacer requests sin este header en endpoints que lo requieren. El backend devuelve 422 si falta.
+
+## VII. Tests (no negociable)
+
+No hay QA externo.
+
+Obligatorio:
+- Test unitario para composables con lógica (especialmente los de permisos).
+- Test de componentes con lógica condicional o validaciones complejas.
+- Test de servicios de API (mockear Axios).
+
+Selectores de test: usar `data-test="..."`, nunca clases Tailwind (frágiles ante refactor visual).
+
+Sin test la tarea no está terminada. Ver skill `testing-vitest` para patrones.
+
+## VIII. Convenciones
+
+- Nombres en inglés en código. Texto user-facing en español rioplatense.
+- No usar `import.meta.env` directamente. Pasar por `src/config/env.ts` con validación.
+- No usar `localStorage`/`sessionStorage` para sesión o permisos.
+- No evaluar roles (`hasRole(...)`) para lógica de UI. Permisos siempre.
+- Alias `@/` para imports desde `src/`. Sin paths relativos largos.
+- No usar watchers para sincronizar estado que debería ser `computed`.
+
+## IX. Won't Have en MVP
+
+Si aparece una tarea relacionada con esto, rechazarla:
+
+- App nativa (RN/Flutter).
+- Tracking GPS continuo.
+- Multi-idioma (i18n) — español hardcoded.
+- Editor de plantillas de reporte.
+- Integración con SIMEL o AFIP en el front.
+
+## X. Flujo SDD con spec-kit
+
+Para cada feature del MoSCoW:
+
+```
+/speckit-specify  → describe la feature (basarse en moscow.md y docs/01-disenar/flujos/)
+/speckit-clarify  → si hay ambigüedad antes de planificar
+/speckit-plan     → plan técnico con Vue 3 + este stack
+/speckit-tasks    → breakdown con [P] para tareas paralelas
+/speckit-implement → ejecutar
+```
+
+Specs en `.specify/specs/<NNN>-<feature>/`. Antes de /speckit-implement verificar que el contrato de API está definido (OpenAPI o flujo en `docs/01-disenar/flujos/`). El front no decide la forma de los datos — la acuerda con el back.
