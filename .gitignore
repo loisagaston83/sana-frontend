@@ -65,5 +65,10 @@ sw.js.map
 .temp/
 .tmp/
 
+# ESLint / Vitest / Vite temp
+.eslintcache
+__screenshots__/
+*.timestamp-*-*.mjs
+
 # Claude Code local settings
 .claude/settings.local.json
