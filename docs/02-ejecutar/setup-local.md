@@ -69,10 +69,9 @@ npm install --verbose
 ### 2.4 Configurar el archivo hosts de Windows
 
 Ver `sana-back/docs/02-ejecutar/setup-local.md` §2.4. La entrada
-`sanafront.local` debe agregarse aunque no instales el backend — se
-usará cuando se aplique el commit E.2 del bootstrap (configura
-`server.host: 'sanafront.local'` en `vite.config.ts`). Hasta entonces,
-el dev server se sirve en `http://localhost:5173` (ver §3).
+`sanafront.local` debe estar aunque no instales el backend; el dev
+server del front corre en `http://sanafront.local:5173`
+(`server.host` configurado en `vite.config.ts`).
 
 ### 2.5 Configurar variables de entorno
 
@@ -103,12 +102,16 @@ menos de 200ms en arranques siguientes con caché. Output esperado:
 ```
 VITE v8.x.x  ready in XXX ms
 
-  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://sanafront.local:5173/
 ```
+
+Nota: con `server.host: 'sanafront.local'` Vite imprime `Network` en
+lugar de `Local`. Si te aparece `Local: http://localhost:5173/`, falta
+el `server.host` en `vite.config.ts` o la entrada del hosts file (§2.4).
 
 ### 3.3 HomeView renderiza con Tailwind aplicado
 
-Abrir `http://localhost:5173` en el navegador. Debe mostrar:
+Abrir `http://sanafront.local:5173` en el navegador. Debe mostrar:
 
 - Título **SANA** grande y en negrita (clase `text-2xl font-bold`
   aplicada).
@@ -132,10 +135,6 @@ npm run type-check
 ```
 
 Debe terminar sin errores de TypeScript.
-
-**Nota:** una vez aplicado el commit E.2 del bootstrap, la URL de
-verificación pasa de `http://localhost:5173` a
-`http://sanafront.local:5173` (Vite con `server.host` configurado).
 
 ## 4. Notas operativas
 

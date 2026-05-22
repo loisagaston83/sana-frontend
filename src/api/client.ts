@@ -37,7 +37,7 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
   if (!isWhitelisted) {
     const operatorStore = useOperatorStore()
-    const operatorId = operatorStore.operatorId
+    const operatorId = operatorStore.activeId
 
     if (operatorId !== null) {
       config.headers.set('X-Operator-Id', String(operatorId))
