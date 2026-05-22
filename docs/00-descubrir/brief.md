@@ -8,6 +8,7 @@
 SANA es una plataforma SaaS de trazabilidad y gestión de residuos especiales (vertical inicial: patogénicos, Argentina). El primer entregable es un MVP demo-able para validar con inversores (Iraola) y oportunidades concretas (Posadas). El caso piloto elegido es **Hoja de Ruta — Vista Transportista**.
 
 **Propuesta de valor en una frase:**
+
 > SANA digitaliza lo que hoy se hace en papel y Excel, entrega prueba forense de cada recolección (GPS + firma + foto + timestamp) y convierte residuos tratados en valor monetizable (adoquines), generando reportes mensuales automáticos.
 
 ## Problema
@@ -26,20 +27,21 @@ Cinco roles: Generador, Recolector (Chofer), Operador (Planta), Administrativo, 
 
 ## Los ocho dolores documentados
 
-| # | Dolor | Feature que lo cierra |
-|---|---|---|
-| D1 | Peso/contenido distinto al declarado | Reconciliación peso en planta |
-| D2 | Manifiesto se pierde o se moja | Troquel digital |
-| D3 | Cliente niega haber entregado | Troquel con firma + GPS |
-| D4 | Chofer dice "fui" y no fue | GPS de arrival + completion |
-| D5 | Reporte mensual con error | Reportes auto-generados |
-| D6 | Auditoría sin documentación | Trazabilidad digital indexada |
-| D7 | Residuos incompatibles en camión | Validación de carga por vehículo |
-| D8 | Bolsa sin tratar en 24h | Timer + alerta automática |
+| #   | Dolor                                | Feature que lo cierra            |
+| --- | ------------------------------------ | -------------------------------- |
+| D1  | Peso/contenido distinto al declarado | Reconciliación peso en planta    |
+| D2  | Manifiesto se pierde o se moja       | Troquel digital                  |
+| D3  | Cliente niega haber entregado        | Troquel con firma + GPS          |
+| D4  | Chofer dice "fui" y no fue           | GPS de arrival + completion      |
+| D5  | Reporte mensual con error            | Reportes auto-generados          |
+| D6  | Auditoría sin documentación          | Trazabilidad digital indexada    |
+| D7  | Residuos incompatibles en camión     | Validación de carga por vehículo |
+| D8  | Bolsa sin tratar en 24h              | Timer + alerta automática        |
 
 ## Alcance del MVP (Camino A + C)
 
 **Dentro:**
+
 - Auth + 5 roles + permisos Spatie + multi-tenant a nivel Operador.
 - CRUD de entidades core (Generator, Sucursal, GeneratorResponsible, Driver, Vehicle, Operator, Plant).
 - Hoja de ruta: RouteTemplate + PickupRequest → Route con lock 24h.
@@ -51,6 +53,7 @@ Cinco roles: Generador, Recolector (Chofer), Operador (Planta), Administrativo, 
 - Dashboard Operador con KPIs.
 
 **Fuera del MVP:**
+
 - SIMEL (competidor, no se usa, no se integra).
 - AFIP / facturación electrónica oficial.
 - Tracking GPS continuo.

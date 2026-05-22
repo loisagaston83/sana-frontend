@@ -1,15 +1,15 @@
 # SANA-4 — PWA Recolector — Pickup con troquel digital
 
-| Campo | Valor |
-|---|---|
-| **Ticket Jira** | SANA-4 |
-| **Estado** | Diseño (depende de SANA-1 implementado y de confirmación de preguntas bloqueantes P1/P2/P3) |
-| **Fase DDE** | Diseñar |
-| **Versión del proyecto** | `sana-gaston` |
-| **ADRs aplicables** | ADR-0001 (stack), ADR-0002 (Sanctum + Spatie), ADR-0003 (multi-tenant), ADR-0004 (Pickup-céntrico), ADR-0006 (offline-first solo Recolector), ADR-0007 (UUIDs en cliente) |
-| **Constitución backend** | Artículos I, II, III (UUIDs offline), IV (tests), V (reglas de negocio críticas) |
-| **Constitución frontend** | Artículos I, V (PWA offline solo Recolector), VI, VII |
-| **Documento de contexto** | `CONTEXTO-SESION-GASTON.md` sección 8 |
+| Campo                     | Valor                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ticket Jira**           | SANA-4                                                                                                                                                                    |
+| **Estado**                | Diseño (depende de SANA-1 implementado y de confirmación de preguntas bloqueantes P1/P2/P3)                                                                               |
+| **Fase DDE**              | Diseñar                                                                                                                                                                   |
+| **Versión del proyecto**  | `sana-gaston`                                                                                                                                                             |
+| **ADRs aplicables**       | ADR-0001 (stack), ADR-0002 (Sanctum + Spatie), ADR-0003 (multi-tenant), ADR-0004 (Pickup-céntrico), ADR-0006 (offline-first solo Recolector), ADR-0007 (UUIDs en cliente) |
+| **Constitución backend**  | Artículos I, II, III (UUIDs offline), IV (tests), V (reglas de negocio críticas)                                                                                          |
+| **Constitución frontend** | Artículos I, V (PWA offline solo Recolector), VI, VII                                                                                                                     |
+| **Documento de contexto** | `CONTEXTO-SESION-GASTON.md` sección 8                                                                                                                                     |
 
 ---
 
@@ -51,17 +51,17 @@ SANA-4 depende de SANA-1 (Auth + multi-tenant) implementado y de las entidades m
 
 Antes de los sub-flujos, conviene fijar el vocabulario del dominio. Estos conceptos están en `data-model.md` y en el contexto sección 5, pero acá quedan consolidados para que el lector del flujo no tenga que ir y volver:
 
-| Concepto | Definición |
-|---|---|
-| **Pickup** | El acto de recolección — la visita del Chofer a una sucursal del Generador. Es la entidad raíz del agregado (ADR-0004). Estados: `pending → arrived → in_progress → completed → cancelled` |
-| **PickupItem** | Cada contenedor específico recolectado dentro de una visita. Un Pickup puede tener N PickupItems de tipos de residuo distintos. Es la unidad de trazabilidad individual (= "Lote" en el vocabulario futuro de agentes V2, ver `agentes/mapeo-pickup-lote.md`) |
-| **PickupTag** | El QR pre-impreso del talonario. Ciclo: `issued → assigned → used → lost`. Una PickupTag se asigna previamente a un Generador (logística de talonarios) y se "usa" al ser escaneada durante un Pickup |
-| **PickupAttachment** | Foto del contenedor en el momento de la recolección. Al menos 1 obligatoria por Pickup. Almacenada en S3 con URL firmada |
-| **PickupCorrection** | Solicitud de corrección de un Pickup ya inmutable. Estados: `pending_approval → approved \| rejected`. Genera PDF hijo encadenado al original |
-| **GeneratorResponsible** | Persona del Generador habilitada a firmar troqueles. Solo los `active` pueden firmar |
-| **`immutable_at`** | Timestamp del servidor que sella el Pickup como inmutable. Una vez seteado, ninguna mutación es posible salvo vía PickupCorrection |
-| **Código TRQ** | Identificador único del troquel. Formato: `TRQ-{YYMMDD}-{NNNN}`. Correlativo por operador por día. **Asignado al sincronizar, nunca al capturar offline** |
-| **UUID cliente** | UUID v4 generado en el dispositivo para Pickup, PickupItem, PickupAttachment y PickupCorrection. Garantiza idempotencia en sync (ADR-0007) |
+| Concepto                 | Definición                                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pickup**               | El acto de recolección — la visita del Chofer a una sucursal del Generador. Es la entidad raíz del agregado (ADR-0004). Estados: `pending → arrived → in_progress → completed → cancelled`                                                                    |
+| **PickupItem**           | Cada contenedor específico recolectado dentro de una visita. Un Pickup puede tener N PickupItems de tipos de residuo distintos. Es la unidad de trazabilidad individual (= "Lote" en el vocabulario futuro de agentes V2, ver `agentes/mapeo-pickup-lote.md`) |
+| **PickupTag**            | El QR pre-impreso del talonario. Ciclo: `issued → assigned → used → lost`. Una PickupTag se asigna previamente a un Generador (logística de talonarios) y se "usa" al ser escaneada durante un Pickup                                                         |
+| **PickupAttachment**     | Foto del contenedor en el momento de la recolección. Al menos 1 obligatoria por Pickup. Almacenada en S3 con URL firmada                                                                                                                                      |
+| **PickupCorrection**     | Solicitud de corrección de un Pickup ya inmutable. Estados: `pending_approval → approved \| rejected`. Genera PDF hijo encadenado al original                                                                                                                 |
+| **GeneratorResponsible** | Persona del Generador habilitada a firmar troqueles. Solo los `active` pueden firmar                                                                                                                                                                          |
+| **`immutable_at`**       | Timestamp del servidor que sella el Pickup como inmutable. Una vez seteado, ninguna mutación es posible salvo vía PickupCorrection                                                                                                                            |
+| **Código TRQ**           | Identificador único del troquel. Formato: `TRQ-{YYMMDD}-{NNNN}`. Correlativo por operador por día. **Asignado al sincronizar, nunca al capturar offline**                                                                                                     |
+| **UUID cliente**         | UUID v4 generado en el dispositivo para Pickup, PickupItem, PickupAttachment y PickupCorrection. Garantiza idempotencia en sync (ADR-0007)                                                                                                                    |
 
 ---
 
@@ -89,12 +89,12 @@ Antes de los sub-flujos, conviene fijar el vocabulario del dominio. Estos concep
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **Sin señal al iniciar turno** | App usa última ruta descargada, banner permanente "Sin conexión — operando con ruta cacheada del DD/MM/YYYY". Si no hay ruta cacheada, mensaje informativo: "No se puede iniciar turno sin conectividad por primera vez" |
-| **Sin ruta asignada para hoy** | Mensaje: "No tenés rutas asignadas para hoy. Contactá al coordinador" |
-| **Ruta cambia mid-turno** (Admin la modifica desde el panel) | Al próximo evento de sync, app detecta el cambio y notifica al Recolector con banner: "La ruta del día fue modificada. Tocá acá para ver los cambios" — los Pickups ya capturados no se afectan |
-| **Recolector con licencia vencida** | El backend rechaza la descarga de ruta con error de policy. Mensaje: "Tu licencia de conducir está vencida. Contactá al administrador" |
+| Caso                                                         | Comportamiento                                                                                                                                                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sin señal al iniciar turno**                               | App usa última ruta descargada, banner permanente "Sin conexión — operando con ruta cacheada del DD/MM/YYYY". Si no hay ruta cacheada, mensaje informativo: "No se puede iniciar turno sin conectividad por primera vez" |
+| **Sin ruta asignada para hoy**                               | Mensaje: "No tenés rutas asignadas para hoy. Contactá al coordinador"                                                                                                                                                    |
+| **Ruta cambia mid-turno** (Admin la modifica desde el panel) | Al próximo evento de sync, app detecta el cambio y notifica al Recolector con banner: "La ruta del día fue modificada. Tocá acá para ver los cambios" — los Pickups ya capturados no se afectan                          |
+| **Recolector con licencia vencida**                          | El backend rechaza la descarga de ruta con error de policy. Mensaje: "Tu licencia de conducir está vencida. Contactá al administrador"                                                                                   |
 
 ---
 
@@ -140,27 +140,29 @@ Estas reglas vienen del Artículo V de la constitución del backend y son **no n
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **QR no escanea** (tag dañado, cámara mala) | Opción de entrada manual del código del PickupTag con justificación de texto libre obligatoria. Queda registrado en `pickup.manual_tag_entry_reason` |
-| **PickupTag ya está en estado `used`** | Error: "Este talonario ya fue utilizado en otra recolección". Se exige escanear/ingresar otro. El intento queda auditado |
-| **PickupTag pertenece a otro Generador** | Error con mensaje claro. No se permite continuar |
-| **GeneratorResponsible no figura como `active`** | No aparece en la lista. Si el Recolector insiste (porque la persona está físicamente ahí), opción de cancelar el Pickup con motivo "responsable no habilitado" — esto crea Pickup en `cancelled` y requiere intervención del Admin |
-| **Peso declarado fuera de rangos esperables** (ver sección 9) | Warning visual pero permite continuar — el rango exacto está pendiente |
-| **Recolector cancela el Pickup** (sucursal cerrada, residuo no listo, acceso denegado) | Ver F2b abajo |
-| **Pierde señal mid-recolección** | Ver F3 (recolección offline) — la app cambia a modo offline transparentemente |
+| Caso                                                                                   | Comportamiento                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **QR no escanea** (tag dañado, cámara mala)                                            | Opción de entrada manual del código del PickupTag con justificación de texto libre obligatoria. Queda registrado en `pickup.manual_tag_entry_reason`                                                                               |
+| **PickupTag ya está en estado `used`**                                                 | Error: "Este talonario ya fue utilizado en otra recolección". Se exige escanear/ingresar otro. El intento queda auditado                                                                                                           |
+| **PickupTag pertenece a otro Generador**                                               | Error con mensaje claro. No se permite continuar                                                                                                                                                                                   |
+| **GeneratorResponsible no figura como `active`**                                       | No aparece en la lista. Si el Recolector insiste (porque la persona está físicamente ahí), opción de cancelar el Pickup con motivo "responsable no habilitado" — esto crea Pickup en `cancelled` y requiere intervención del Admin |
+| **Peso declarado fuera de rangos esperables** (ver sección 9)                          | Warning visual pero permite continuar — el rango exacto está pendiente                                                                                                                                                             |
+| **Recolector cancela el Pickup** (sucursal cerrada, residuo no listo, acceso denegado) | Ver F2b abajo                                                                                                                                                                                                                      |
+| **Pierde señal mid-recolección**                                                       | Ver F3 (recolección offline) — la app cambia a modo offline transparentemente                                                                                                                                                      |
 
 ### F2b — Cancelación de Pickup en campo
 
 Sub-flujo dentro de F2 para los casos en que el Recolector llega a la sucursal pero la recolección no se puede ejecutar.
 
 **Casos típicos:**
+
 - Sucursal cerrada fuera de ventana horaria comprometida
 - Residuo no listo / no disponible
 - Acceso denegado por el Generador
 - Vehículo no apto para el tipo de residuo encontrado (ej. tipo incompatible)
 
 **Happy path:**
+
 1. Recolector tap "Cancelar parada" desde la vista de parada activa
 2. App muestra lista de motivos predefinidos + campo de texto libre para detalle
 3. Recolector selecciona motivo, agrega detalle, opcionalmente foto (recomendado pero no obligatorio en cancelación)
@@ -169,6 +171,7 @@ Sub-flujo dentro de F2 para los casos en que el Recolector llega a la sucursal p
 6. Recolector continúa con la siguiente parada
 
 **Reglas críticas:**
+
 - Un Pickup `cancelled` **no genera troquel** ni email al Generador
 - Pero sí queda registrado para reportes (impacta KPIs de cumplimiento de ruta)
 - El motivo de cancelación es auditable y se reporta al coordinador
@@ -256,6 +259,7 @@ flowchart TD
 ### Manejo de conflictos al sincronizar
 
 **Caso 2 — GeneratorResponsible quedó `inactive` entre captura y sync**
+
 - El Admin desactivó al Responsible mientras el Recolector estaba offline
 - Backend rechaza el Pickup con 409 Conflict y mensaje específico
 - App marca el Pickup como `conflict: true` en IndexedDB y notifica al Recolector con banner
@@ -263,18 +267,21 @@ flowchart TD
 - Resolución: Admin debe revisar el caso. Opciones (a definir con equipo): reactivar al Responsible para validar retroactivamente, o anular el Pickup con compensación al Generador
 
 **Caso 3 — PickupTag ya fue usada por otro Pickup sincronizado antes**
+
 - Otro Recolector (o el mismo en otro dispositivo) ya sincronizó un Pickup con la misma PickupTag mientras este estaba offline
 - Backend rechaza con 409 Conflict
 - App marca conflicto, notifica al Recolector
 - Resolución: requiere Admin para reasignar tag o anular uno de los Pickups
 
 **Caso 4 — Sync parcial con múltiples Pickups en cola**
+
 - Cola tiene N Pickups, algunos sincronizan OK y otros entran en conflicto
 - La cola **no se bloquea por un conflicto**: el item con conflicto queda marcado y la cola sigue con el siguiente
 - Recolector ve en la app cuántos Pickups quedan en conflicto (badge en el ícono de sync)
 - Reintento manual permite intentar de nuevo los que quedaron en conflicto (útil si el Admin resolvió la situación entretanto)
 
 **Caso 5 — Reintento por error transitorio agotado**
+
 - 5 reintentos fallaron por 5xx o timeout
 - App pausa el sync automático para ese Pickup y muestra notificación al Recolector
 - Recolector puede gatillar reintento manual desde la cola
@@ -324,12 +331,12 @@ flowchart TD
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **No hay otro Admin con `pickup_correction.approve`** | Sistema notifica al solicitante: "No hay aprobadores disponibles. Contactá al administrador del operador para asignar permisos" — la corrección queda en `pending_approval` indefinidamente hasta que haya aprobador |
-| **Solicitante intenta aprobar su propia solicitud** | Backend rechaza con error de policy. La UI ni siquiera muestra el botón |
-| **Cadena de correcciones** (corrección de una corrección) | Permitida pero auditada. Cada PDF hijo referencia al inmediato anterior en la cadena |
-| **Generador no tiene email registrado al momento de aprobación** | El PDF de corrección queda solo en el portal del Generador y en S3. Notificación al Admin para regularizar el contacto |
+| Caso                                                             | Comportamiento                                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No hay otro Admin con `pickup_correction.approve`**            | Sistema notifica al solicitante: "No hay aprobadores disponibles. Contactá al administrador del operador para asignar permisos" — la corrección queda en `pending_approval` indefinidamente hasta que haya aprobador |
+| **Solicitante intenta aprobar su propia solicitud**              | Backend rechaza con error de policy. La UI ni siquiera muestra el botón                                                                                                                                              |
+| **Cadena de correcciones** (corrección de una corrección)        | Permitida pero auditada. Cada PDF hijo referencia al inmediato anterior en la cadena                                                                                                                                 |
+| **Generador no tiene email registrado al momento de aprobación** | El PDF de corrección queda solo en el portal del Generador y en S3. Notificación al Admin para regularizar el contacto                                                                                               |
 
 ---
 
@@ -366,42 +373,48 @@ flowchart TD
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **DomPDF crash** (plantilla rota, datos inválidos) | 3 reintentos. Tras la 3ra falla, alerta al Admin con el `pickup.id` y el error. Pickup queda en `completed` sin troquel emitido |
-| **S3 down al subir PDF** | 3 reintentos con backoff. Tras 3 fallas, alerta y se reintenta automáticamente cada 30 minutos hasta éxito o intervención manual |
-| **Email falla** (SendGrid down) | `SendTroquelEmailJob` se reintenta independientemente. El PDF ya está en S3 y accesible desde el portal — el email es notificación, no canal exclusivo |
-| **Lock pesimista timeout** | Reintento del job. El timeout debe ser corto (~2 segundos) para no bloquear sync concurrentes |
+| Caso                                               | Comportamiento                                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **DomPDF crash** (plantilla rota, datos inválidos) | 3 reintentos. Tras la 3ra falla, alerta al Admin con el `pickup.id` y el error. Pickup queda en `completed` sin troquel emitido                        |
+| **S3 down al subir PDF**                           | 3 reintentos con backoff. Tras 3 fallas, alerta y se reintenta automáticamente cada 30 minutos hasta éxito o intervención manual                       |
+| **Email falla** (SendGrid down)                    | `SendTroquelEmailJob` se reintenta independientemente. El PDF ya está en S3 y accesible desde el portal — el email es notificación, no canal exclusivo |
+| **Lock pesimista timeout**                         | Reintento del job. El timeout debe ser corto (~2 segundos) para no bloquear sync concurrentes                                                          |
 
 ---
 
 ## 8. Reglas transversales (consolidadas)
 
 ### Offline-first
+
 - **Solo para `/recolector/*`** — el resto del sistema es online-only (Artículo V constitución frontend)
 - Service Worker con `navigateFallbackAllowlist` limitado a `/^\/recolector/`
 - IndexedDB vía Dexie como única persistencia local
 
 ### UUIDs en cliente
+
 - **Solo para entidades offline**: Pickup, PickupItem, PickupAttachment, PickupCorrection (ADR-0007)
 - Generación con `crypto.randomUUID()` (disponible nativamente en navegadores modernos)
 - El servidor respeta el UUID del cliente; mismo UUID dos veces = 200 con registro existente
 
 ### GPS y dispositivo
+
 - **Eventos explícitos solo** (tap), nunca `watchPosition` (drena batería + restricciones iOS)
 - Coordenadas en `DECIMAL(10,7)` (WGS84)
 - Si el dispositivo deniega permiso de GPS, el Pickup no se puede completar (regla de negocio crítica)
 
 ### Timestamps
+
 - **DB en UTC**, renderizados en `operator.default_timezone`
 - **Captura usa el reloj real del dispositivo** en el momento del evento (para reflejar realidad operativa)
 - **`immutable_at` y código TRQ usan timestamp del servidor** (para evitar manipulación)
 
 ### Multi-tenant
+
 - Toda entidad lleva `operator_id` con trait `BelongsToOperator`
 - Pickup, PickupItem, PickupCorrection, etc. heredan `operator_id` del Recolector y validan coincidencia con el Generador en el backend
 
 ### Inmutabilidad
+
 - **Pickup completado es inmutable** (Artículo V) — toda modificación pasa por PickupCorrection
 - **Troquel PDF inmutable** — corrección genera PDF hijo encadenado, original intacto
 - **`immutable_at` es el sello técnico** que garantiza esto a nivel DB
@@ -486,6 +499,7 @@ El sistema **no toma la decisión legal por su cuenta**. La cadena (Pickup origi
 ## 10. Dependencias y referencias
 
 ### ADRs aplicables
+
 - **ADR-0001** — Stack: Laravel 12 + Vue 3 + MySQL
 - **ADR-0002** — Auth: Sanctum cookie-based + Spatie
 - **ADR-0003** — Multi-tenant por columna `operator_id`
@@ -494,6 +508,7 @@ El sistema **no toma la decisión legal por su cuenta**. La cadena (Pickup origi
 - **ADR-0007** — UUIDs generados en cliente para entidades offline
 
 ### Artículos de constitución
+
 - **Backend Artículo I** — Stack no negociable
 - **Backend Artículo II** — Arquitectura interna (FormRequest → Controller → Service → Model)
 - **Backend Artículo III** — Entidades offline con UUID en cliente
@@ -505,6 +520,7 @@ El sistema **no toma la decisión legal por su cuenta**. La cadena (Pickup origi
 - **Frontend Artículo VII** — Tests NON-NEGOTIABLE
 
 ### Entidades del modelo de datos involucradas
+
 - `pickups` — entidad raíz del agregado (estados, GPS, timestamps, firma, `immutable_at`, `troquel_code`, `troquel_pdf_url`, `troquel_pdf_hash`)
 - `pickup_items` — detalle por tipo de residuo (UUID en cliente)
 - `pickup_attachments` — fotos en S3 (UUID en cliente)
@@ -518,6 +534,7 @@ El sistema **no toma la decisión legal por su cuenta**. La cadena (Pickup origi
 - `notifications` — email del troquel (canal obligatorio)
 
 ### Documentos de referencia
+
 - `CONTEXTO-SESION-GASTON.md` sección 8 — flujos diseñados de SANA-4
 - `CONTEXTO-PROYECTO-SANA.md` secciones 5 (ADRs), 6 (modelo de datos), 7 (reglas de negocio críticas)
 - `docs/01-disenar/data-model.md` — schema completo
@@ -527,4 +544,4 @@ El sistema **no toma la decisión legal por su cuenta**. La cadena (Pickup origi
 
 ---
 
-*Flujo formalizado a partir de `CONTEXTO-SESION-GASTON.md` sección 8. Incluye decisiones cerradas en esta sesión sobre cambio de operador mid-turno (no permitido) y cola offline ilimitada con banner a las 24h, más 5 decisiones cerradas con criterio conservador MVP (sección 9). Quedan dos puntos por confirmar con el equipo (expiración de URL S3, comportamiento de banner combinado) y las 2 decisiones provisionales del Artículo 9 marcadas con ⚠️ antes de pasar a `/speckit-specify`.*
+_Flujo formalizado a partir de `CONTEXTO-SESION-GASTON.md` sección 8. Incluye decisiones cerradas en esta sesión sobre cambio de operador mid-turno (no permitido) y cola offline ilimitada con banner a las 24h, más 5 decisiones cerradas con criterio conservador MVP (sección 9). Quedan dos puntos por confirmar con el equipo (expiración de URL S3, comportamiento de banner combinado) y las 2 decisiones provisionales del Artículo 9 marcadas con ⚠️ antes de pasar a `/speckit-specify`._

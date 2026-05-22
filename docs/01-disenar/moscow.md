@@ -9,12 +9,14 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 ## Must Have (MVP no funciona sin esto)
 
 ### Infraestructura
+
 - [ ] Auth: login/logout con Sanctum cookie-based
 - [ ] 5 roles con permisos Spatie: Generador, Recolector, Operador, Administrativo, Gerencia
 - [ ] Multi-tenant a nivel Operador (global scope + middleware ResolveOperator)
 - [ ] UUIDs generados en cliente para entidades offline
 
 ### Entidades core (CRUDs)
+
 - [ ] Operator + Plant (multi-planta)
 - [ ] Generator + Sucursal + GeneratorResponsible
 - [ ] Driver + Vehicle (con validación de docs regulatorios: CAA, seguro, VTV, licencia)
@@ -22,6 +24,7 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] User con rol asignado por Operator
 
 ### Planificación de rutas (cierra D4, D2)
+
 - [ ] RouteTemplate (plantilla recurrente semanal)
 - [ ] PickupRequest (solicitud bajo demanda)
 - [ ] Route con estados: draft → published → in_progress → completed → closed
@@ -30,6 +33,7 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] Vista Admin: calendario semanal de rutas + pantalla de asignación con info contextual
 
 ### PWA del Recolector offline-first (cierra D2, D3, D4, D6 — feature mágica #1)
+
 - [ ] Service Worker + IndexedDB para vista del Recolector
 - [ ] Descarga de Route del día al iniciar turno
 - [ ] Flujo de Pickup: arrived → in_progress → completed
@@ -42,6 +46,7 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] PickupTag: asignación de talonario pre-impreso al chofer + consumo en cada Pickup
 
 ### Recepción en planta (cierra D1, D7, D8)
+
 - [ ] Escaneo de PickupTag (QR) para identificar el Pickup entrante
 - [ ] Pesada por Pickup con reconciliación contra peso declarado
 - [ ] Umbrales: 0-5% silencioso, 5-15% flag, >15% confirmación operario
@@ -49,11 +54,13 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] Alerta de 24h desde primer Pickup del día hasta Reception
 
 ### Documentación (cierra D2, D3, D6)
+
 - [ ] Email automático del troquel al Generador (PDF adjunto) al completar Pickup
 - [ ] Troquel inmutable post-firma
 - [ ] PickupCorrection con aprobación de Admin (correcciones post-firma)
 
 ### Facturación (cierra D5)
+
 - [ ] Contract por Generador con billing_cycle (monthly/biweekly/per_pickup/threshold)
 - [ ] ContractTariff con versionado temporal (valid_from/valid_until)
 - [ ] Conceptos: per_pickup, per_kg_typeA/B/C, per_bag_typeA/B/C, flat_base, surcharge_excess
@@ -62,18 +69,21 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] Borrador PDF de factura para contador (no AFIP)
 
 ### Reportes mensuales (cierra D5 — feature mágica #3)
+
 - [ ] Generación automática de reporte mensual PDF por Generador
 - [ ] 5 secciones: detalle de Pickups, resumen agregado, comparativa mes anterior, próximas recolecciones, estado de cuenta
 - [ ] 2 placeholders: certificado de disposición final + contribución ambiental (pendiente Etapas 4 y 5)
 - [ ] Email automático al Generador con reporte adjunto
 
 ### Portal del Generador
+
 - [ ] Login con rol Generador
 - [ ] Descarga de reportes mensuales
 - [ ] Descarga de facturas / borradores
 - [ ] Trazabilidad básica: listado de Pickups del mes
 
 ### Dashboard Operador (feature mágica #2 — parcial)
+
 - [ ] KPIs básicos: Pickups del día, rutas activas, excepciones, totales del mes
 - [ ] Widget de adoquines/CO2 (placeholder con dato estático hasta definir Etapas 4 y 5)
 

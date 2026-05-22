@@ -25,12 +25,14 @@ El sistema de agentes tiene cuatro componentes: un orquestador central y tres su
 **Responsabilidad:** cadena de custodia del lote desde generación hasta disposición final.
 
 **Procesos cubiertos:**
+
 - P1 — Generación y clasificación
 - P3 — Recolección (validación de evidencia)
 - P4 — Recepción en planta
 - P5 — Tratamiento
 
 **Capacidades:**
+
 - Clasificar residuos por foto (GPT-4o Vision o modelo propio en V3)
 - Emitir y vincular QR/RFID
 - Registrar eventos de cambio de estado
@@ -46,16 +48,19 @@ El sistema de agentes tiene cuatro componentes: un orquestador central y tres su
 **Responsabilidad:** que el residuo correcto se recoja en el momento correcto por el vehículo correcto.
 
 **Procesos cubiertos:**
+
 - P2 — Ruteo
 - P3 — Recolección (apoyo al chofer)
 
 **Capacidades:**
+
 - Construir rutas VRP (OR-Tools + Google Maps)
 - Asignar choferes y reoptimizar dinámicamente
 - Tracking GPS real-time
 - Predicción de demanda con Prophet
 
 **Outputs:**
+
 - Plan de ruta del día por chofer (app móvil)
 - ETA en vivo al portal del cliente
 
@@ -66,9 +71,11 @@ El sistema de agentes tiene cuatro componentes: un orquestador central y tres su
 **Responsabilidad:** traducir la realidad operativa en documentación regulatoria válida.
 
 **Procesos cubiertos:**
+
 - P6 — Documentación y compliance
 
 **Capacidades:**
+
 - Generar manifiestos automáticamente
 - Generar certificados de tratamiento
 - Producir reportes para el OPDS

@@ -1,15 +1,15 @@
 # SANA-1 — Auth + multi-tenant + CRUDs base
 
-| Campo | Valor |
-|---|---|
-| **Ticket Jira** | SANA-1 |
-| **Estado** | Diseño (pendiente de confirmación de preguntas bloqueantes P1/P2/P3 y de respuestas provisionales de Auth) |
-| **Fase DDE** | Diseñar |
-| **Versión del proyecto** | `sana-gaston` |
-| **ADRs aplicables** | ADR-0001 (stack), ADR-0002 (Sanctum + Spatie), ADR-0003 (multi-tenant por columna), ADR-0008 (modelo de desarrollo) |
-| **Constitución backend** | Artículos I, II, V, VI |
-| **Constitución frontend** | Artículos I, III, IV, VI |
-| **Documento de contexto** | `CONTEXTO-SESION-GASTON.md` secciones 6 y 7 |
+| Campo                     | Valor                                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Ticket Jira**           | SANA-1                                                                                                              |
+| **Estado**                | Diseño (pendiente de confirmación de preguntas bloqueantes P1/P2/P3 y de respuestas provisionales de Auth)          |
+| **Fase DDE**              | Diseñar                                                                                                             |
+| **Versión del proyecto**  | `sana-gaston`                                                                                                       |
+| **ADRs aplicables**       | ADR-0001 (stack), ADR-0002 (Sanctum + Spatie), ADR-0003 (multi-tenant por columna), ADR-0008 (modelo de desarrollo) |
+| **Constitución backend**  | Artículos I, II, V, VI                                                                                              |
+| **Constitución frontend** | Artículos I, III, IV, VI                                                                                            |
+| **Documento de contexto** | `CONTEXTO-SESION-GASTON.md` secciones 6 y 7                                                                         |
 
 ---
 
@@ -34,11 +34,11 @@ SANA-1 es la primera feature del MoSCoW y prerrequisito de todas las demás. Cub
 >
 > Las tres decisiones siguientes se adoptaron en sesión para no bloquear el diseño, pero **deben confirmarse con el equipo antes de codear**. Si el equipo decide distinto, los flujos F1, F2 y F5 requieren ajustes menores. Ver `CONTEXTO-SESION-GASTON.md` sección 6.
 >
-> | Pregunta | Respuesta provisional | Justificación |
-> |---|---|---|
-> | ¿Login del Recolector es igual o separado del resto? | **Login único, redirección por rol** | Menos código duplicado, una sola superficie de auth para mantener |
-> | ¿Quién crea usuarios? | **Solo el Admin (sin self-registration)** | Más seguro para un MVP regulatorio |
-> | ¿Un usuario puede pertenecer a N operadores? | **Sí, multi-operador habilitado** | El modelo de datos ya tiene el pivot `operator_user` |
+> | Pregunta                                             | Respuesta provisional                     | Justificación                                                     |
+> | ---------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------- |
+> | ¿Login del Recolector es igual o separado del resto? | **Login único, redirección por rol**      | Menos código duplicado, una sola superficie de auth para mantener |
+> | ¿Quién crea usuarios?                                | **Solo el Admin (sin self-registration)** | Más seguro para un MVP regulatorio                                |
+> | ¿Un usuario puede pertenecer a N operadores?         | **Sí, multi-operador habilitado**         | El modelo de datos ya tiene el pivot `operator_user`              |
 
 Independiente de esta feature pero relevante para fijar fecha de implementación: las tres preguntas bloqueantes del Artículo 9 (P1 alcance/fecha, P2 cliente firmante, P3 Iraola/Posadas/ambos) siguen abiertas y son de Pablo.
 
@@ -48,13 +48,13 @@ Independiente de esta feature pero relevante para fijar fecha de implementación
 
 Los 5 roles del sistema y su superficie post-login:
 
-| Rol | Superficie principal | Permisos típicos (referencia, no exhaustivo) |
-|---|---|---|
-| **Generador** | Portal del Generador (read-only de sus propios datos, descarga de troqueles y reportes) | `troquel.view`, `report.view` |
-| **Recolector** (Chofer) | PWA del Recolector (ruta del día, captura de Pickup) | `route.view_own`, `pickup.create`, `pickup.complete` |
-| **Operador** (Planta) | Vista de recepción y reconciliación | `reception.create`, `reception.reconcile` |
-| **Administrativo** | Panel de gestión: CRUDs, asignación de rutas, aprobación de correcciones | `user.create`, `generator.manage`, `pickup_correction.approve`, etc. |
-| **Gerencia** | Dashboard ejecutivo (KPIs, reportes agregados) | `dashboard.view`, `report.view_all` |
+| Rol                     | Superficie principal                                                                    | Permisos típicos (referencia, no exhaustivo)                         |
+| ----------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Generador**           | Portal del Generador (read-only de sus propios datos, descarga de troqueles y reportes) | `troquel.view`, `report.view`                                        |
+| **Recolector** (Chofer) | PWA del Recolector (ruta del día, captura de Pickup)                                    | `route.view_own`, `pickup.create`, `pickup.complete`                 |
+| **Operador** (Planta)   | Vista de recepción y reconciliación                                                     | `reception.create`, `reception.reconcile`                            |
+| **Administrativo**      | Panel de gestión: CRUDs, asignación de rutas, aprobación de correcciones                | `user.create`, `generator.manage`, `pickup_correction.approve`, etc. |
+| **Gerencia**            | Dashboard ejecutivo (KPIs, reportes agregados)                                          | `dashboard.view`, `report.view_all`                                  |
 
 ### Reglas transversales sobre permisos
 
@@ -96,14 +96,14 @@ Los 5 roles del sistema y su superficie post-login:
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **Credenciales incorrectas** | Mensaje de error genérico ("Email o contraseña incorrectos"), sin distinguir cuál de los dos falló. Se incrementa contador de intentos fallidos |
-| **5 intentos fallidos en 15 minutos** | Bloqueo temporal de la cuenta por 15 minutos. Mensaje al usuario indica el bloqueo sin dar detalle de tiempo exacto. Se notifica por email al usuario que su cuenta tuvo intentos fallidos |
-| **Usuario sin operadores asignados** | Login OK pero el sistema muestra pantalla informativa: "Tu cuenta no tiene operadores asignados. Contactá al administrador." Sin acceso al resto de la app |
-| **Cuenta no activada** (creada pero sin password definida) | Mensaje claro: "Tu cuenta todavía no fue activada. Revisá tu email." Opción de reenviar link de activación |
-| **Cuenta suspendida o eliminada** | Mismo mensaje genérico que credenciales incorrectas (no se revela el estado de la cuenta) |
-| **CAA vencido del operador activo** | Login OK, banner persistente, operaciones principales bloqueadas vía permiso o policy a nivel de cada acción |
+| Caso                                                       | Comportamiento                                                                                                                                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Credenciales incorrectas**                               | Mensaje de error genérico ("Email o contraseña incorrectos"), sin distinguir cuál de los dos falló. Se incrementa contador de intentos fallidos                                            |
+| **5 intentos fallidos en 15 minutos**                      | Bloqueo temporal de la cuenta por 15 minutos. Mensaje al usuario indica el bloqueo sin dar detalle de tiempo exacto. Se notifica por email al usuario que su cuenta tuvo intentos fallidos |
+| **Usuario sin operadores asignados**                       | Login OK pero el sistema muestra pantalla informativa: "Tu cuenta no tiene operadores asignados. Contactá al administrador." Sin acceso al resto de la app                                 |
+| **Cuenta no activada** (creada pero sin password definida) | Mensaje claro: "Tu cuenta todavía no fue activada. Revisá tu email." Opción de reenviar link de activación                                                                                 |
+| **Cuenta suspendida o eliminada**                          | Mismo mensaje genérico que credenciales incorrectas (no se revela el estado de la cuenta)                                                                                                  |
+| **CAA vencido del operador activo**                        | Login OK, banner persistente, operaciones principales bloqueadas vía permiso o policy a nivel de cada acción                                                                               |
 
 ---
 
@@ -131,13 +131,13 @@ Los 5 roles del sistema y su superficie post-login:
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **Email ya existe en el sistema** | Mensaje al Admin indicando que el email ya está registrado. Sugerencia: si el usuario debe operar en este operador también, usar la opción "Vincular usuario existente" |
-| **Vincular usuario existente** | Admin puede agregar un usuario ya existente al operador (alta en tabla `operator_user` con rol específico para ese operador). No se reenvía link de activación |
-| **Link de activación expirado** | Pantalla con opción de "Reenviar link de activación". Sistema invalida el link anterior y genera uno nuevo |
-| **Admin intenta asignar rol fuera de los permitidos** | Error de permiso (`user.assign_role_X`), no se crea el usuario |
-| **Admin intenta crear usuario en operador al que no pertenece** | Error de permiso, no se crea el usuario |
+| Caso                                                            | Comportamiento                                                                                                                                                          |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Email ya existe en el sistema**                               | Mensaje al Admin indicando que el email ya está registrado. Sugerencia: si el usuario debe operar en este operador también, usar la opción "Vincular usuario existente" |
+| **Vincular usuario existente**                                  | Admin puede agregar un usuario ya existente al operador (alta en tabla `operator_user` con rol específico para ese operador). No se reenvía link de activación          |
+| **Link de activación expirado**                                 | Pantalla con opción de "Reenviar link de activación". Sistema invalida el link anterior y genera uno nuevo                                                              |
+| **Admin intenta asignar rol fuera de los permitidos**           | Error de permiso (`user.assign_role_X`), no se crea el usuario                                                                                                          |
+| **Admin intenta crear usuario en operador al que no pertenece** | Error de permiso, no se crea el usuario                                                                                                                                 |
 
 ---
 
@@ -168,11 +168,11 @@ Los 5 roles del sistema y su superficie post-login:
 
 #### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **Email no existe en sistema** | Mismo mensaje genérico que el happy path. No se envía nada |
-| **Link expirado** | Pantalla informativa: "Este link expiró. Solicitá uno nuevo desde 'Olvidé mi contraseña'" |
-| **Link ya usado** | Mismo comportamiento que link expirado (no se distingue) |
+| Caso                               | Comportamiento                                                                                             |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Email no existe en sistema**     | Mismo mensaje genérico que el happy path. No se envía nada                                                 |
+| **Link expirado**                  | Pantalla informativa: "Este link expiró. Solicitá uno nuevo desde 'Olvidé mi contraseña'"                  |
+| **Link ya usado**                  | Mismo comportamiento que link expirado (no se distingue)                                                   |
 | **Múltiples solicitudes seguidas** | Rate limit: máximo N solicitudes por email cada M minutos (valores específicos pendientes — ver sección 9) |
 
 ### F3b — Cambio de contraseña con usuario autenticado
@@ -202,23 +202,27 @@ Este flujo cubre las cuatro entidades maestras necesarias para operar el sistema
 ### Patrón común para los cuatro CRUDs
 
 **Listado**
+
 - Admin con permiso correspondiente accede al módulo de la entidad
 - Sistema muestra listado paginado filtrado por `operator_id` del operador activo vía global scope Eloquent del trait `BelongsToOperator`
 - Filtros y búsqueda básicos (por nombre, CUIT, estado, etc.)
 
 **Alta**
+
 - Admin completa formulario con campos de la entidad
 - Sistema valida datos (incluyendo reglas específicas — ver más abajo)
 - Sistema persiste con `operator_id` seteado automáticamente por el trait `BelongsToOperator` en el evento `creating`
 - Sistema registra en auditoría
 
 **Edición**
+
 - Admin abre detalle de la entidad
 - Sistema verifica que la entidad pertenece al operador activo (global scope ya lo garantiza)
 - Admin modifica campos permitidos, sistema valida y persiste
 - Sistema registra cambios en auditoría
 
 **Baja**
+
 - Admin solicita baja
 - **Sistema verifica si la entidad tiene registros asociados activos** (un Generador con Pickups recientes, un Chofer con Routes asignadas, etc.). Si los tiene, ofrece opción de "suspender" en lugar de eliminar
 - Si no hay impedimentos, se aplica **soft delete** (`deleted_at`)
@@ -237,60 +241,64 @@ Este flujo cubre las cuatro entidades maestras necesarias para operar el sistema
 
 #### Generador
 
-| Campo | Validación / regla |
-|---|---|
-| `cuit` | Validación con dígito verificador, único por sistema |
-| `razon_social` | Requerido |
-| `categoria` | Enum: `hospital`, `clinic`, `lab`, `other` |
-| `estado` | Ciclo `prospect → active ↔ suspended → inactive`. Estado inicial al crear: `prospect` |
-| `caa_numero`, `caa_vencimiento` | Requeridos para pasar a `active`. Alerta 30 días antes del vencimiento |
-| `default_timezone` | Heredado del operador si no se especifica |
+| Campo                           | Validación / regla                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| `cuit`                          | Validación con dígito verificador, único por sistema                                  |
+| `razon_social`                  | Requerido                                                                             |
+| `categoria`                     | Enum: `hospital`, `clinic`, `lab`, `other`                                            |
+| `estado`                        | Ciclo `prospect → active ↔ suspended → inactive`. Estado inicial al crear: `prospect` |
+| `caa_numero`, `caa_vencimiento` | Requeridos para pasar a `active`. Alerta 30 días antes del vencimiento                |
+| `default_timezone`              | Heredado del operador si no se especifica                                             |
 
 **Reglas críticas:**
+
 - Un Generador en estado `prospect` no puede operar (no se le pueden asignar Pickups)
 - Para pasar a `active` debe tener al menos un `GeneratorResponsible` asignado y CAA vigente
 - Si el CAA vence, no se cambia el estado automáticamente, pero las operaciones que requieren CAA vigente se bloquean
 
 #### Chofer (Driver)
 
-| Campo | Validación / regla |
-|---|---|
-| `user_id` | Vinculado a un User 1:1 (relación uno a uno) |
-| `numero_licencia` | Único, requerido |
-| `vencimiento_licencia` | Requerido. Alerta 30 días antes |
+| Campo                   | Validación / regla                                    |
+| ----------------------- | ----------------------------------------------------- |
+| `user_id`               | Vinculado a un User 1:1 (relación uno a uno)          |
+| `numero_licencia`       | Único, requerido                                      |
+| `vencimiento_licencia`  | Requerido. Alerta 30 días antes                       |
 | `training_hazmat_fecha` | Fecha de última capacitación en materiales peligrosos |
-| `dias_libres` | JSON con días/franjas no disponibles |
+| `dias_libres`           | JSON con días/franjas no disponibles                  |
 
 **Reglas críticas:**
+
 - Un Chofer con licencia vencida no puede ser asignado a Rutas (validación en SANA-3)
 - Al crear un Chofer, si el User asociado no existe se crea en el mismo flujo (formulario combinado)
 - La baja de un Chofer requiere que no tenga Routes activas asignadas
 
 #### Vehículo
 
-| Campo | Validación / regla |
-|---|---|
-| `patente` | Única por sistema, formato argentino |
-| `capacidad_kg` | Numérico positivo |
-| `tipos_residuo_permitidos` | Relación n:m con `residue_types` vía pivot `vehicle_residue_type` |
-| `caa_numero`, `caa_vencimiento` | Requeridos. Alerta 30 días antes |
-| `seguro_vencimiento` | Requerido. Alerta 30 días antes |
-| `vtv_vencimiento` | Requerido. Alerta 30 días antes |
+| Campo                           | Validación / regla                                                |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `patente`                       | Única por sistema, formato argentino                              |
+| `capacidad_kg`                  | Numérico positivo                                                 |
+| `tipos_residuo_permitidos`      | Relación n:m con `residue_types` vía pivot `vehicle_residue_type` |
+| `caa_numero`, `caa_vencimiento` | Requeridos. Alerta 30 días antes                                  |
+| `seguro_vencimiento`            | Requerido. Alerta 30 días antes                                   |
+| `vtv_vencimiento`               | Requerido. Alerta 30 días antes                                   |
 
 **Reglas críticas:**
+
 - Un Vehículo con CAA, seguro o VTV vencidos no puede ser asignado a Rutas (validación en SANA-3)
 - La asignación de tipos de residuo permitidos es esencial para la validación de compatibilidad de carga (regla de negocio del Artículo V backend)
 
 #### Planta de tratamiento
 
-| Campo | Validación / regla |
-|---|---|
-| `nombre` | Requerido |
-| `direccion` | Texto libre |
-| `latitud`, `longitud` | `DECIMAL(10,7)`, WGS84 |
+| Campo                     | Validación / regla               |
+| ------------------------- | -------------------------------- |
+| `nombre`                  | Requerido                        |
+| `direccion`               | Texto libre                      |
+| `latitud`, `longitud`     | `DECIMAL(10,7)`, WGS84           |
 | `tipos_residuo_que_trata` | Relación n:m con `residue_types` |
 
 **Reglas críticas:**
+
 - Un operador puede tener múltiples plantas (multi-planta soportada)
 - Las coordenadas GPS son requeridas para futuras optimizaciones de ruteo
 
@@ -327,9 +335,9 @@ Cubierto en F1 paso 6: si el usuario tiene múltiples operadores, se le muestra 
 
 ### Flujos alternativos
 
-| Caso | Comportamiento |
-|---|---|
-| **Usuario tiene un solo operador** | La opción "Cambiar operador" no aparece en el menú |
+| Caso                                                                                | Comportamiento                                                                                                               |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Usuario tiene un solo operador**                                                  | La opción "Cambiar operador" no aparece en el menú                                                                           |
 | **Usuario pierde acceso al operador activo** (Admin lo quitó mientras tenía sesión) | Al siguiente request, el middleware `ResolveOperator` detecta la inconsistencia, fuerza logout y muestra mensaje informativo |
 
 ---
@@ -339,22 +347,26 @@ Cubierto en F1 paso 6: si el usuario tiene múltiples operadores, se le muestra 
 Reglas que aplican a todos los flujos de SANA-1 y que deben respetarse en implementación:
 
 ### Multi-tenant
+
 - **Toda entidad de dominio lleva `operator_id`** + trait `BelongsToOperator` (global scope + auto-set en `creating`)
 - **Middleware `ResolveOperator`** lee el header `X-Operator-Id`, valida pertenencia del usuario al operador, bindea en container
 - **Tests de aislamiento entre tenants son obligatorios** para cada feature que toca entidades de dominio (constitución Artículo VI)
 
 ### Autenticación y autorización
+
 - **Sanctum cookie-based** (no tokens en JS) — sesión vive en cookie HttpOnly
 - **Permisos por permiso, nunca por rol** — `$user->can('x.y')` en backend, composable `use<Feature>Permissions` en frontend
 - **Los nombres de rol son etiquetas de presentación**, no fuente de truth de autorización
 
 ### Datos y persistencia
+
 - **Bajas son lógicas (`deleted_at`)**, nunca físicas, en todas las entidades de dominio
 - **Auditoría con `owen-it/laravel-auditing`** en entidades sensibles (usuarios, generadores, contratos)
 - **UUIDs en cliente solo para entidades offline** (Pickup y derivados — no aplica a SANA-1, todas las entidades de SANA-1 son online-only)
 - **Timestamps en UTC en DB**, renderizados en `operator.default_timezone`
 
 ### Frontend
+
 - **Nunca guardar tokens en localStorage/sessionStorage** (constitución frontend Artículo III)
 - **Nunca evaluar permisos en template directamente**, siempre vía composable
 - **Selectores de test con `data-test="..."`**, nunca clases Tailwind
@@ -369,6 +381,7 @@ Decisiones que faltan tomar o confirmar antes de implementar:
 
 > ⚠️ **PENDIENTE DE CONFIRMACIÓN — Respuestas provisionales de Auth** (repetido de sección 1 para visibilidad)
 > Ver `CONTEXTO-SESION-GASTON.md` sección 6.
+>
 > 1. ¿Login del Recolector es igual o separado del resto? **Provisional: único con redirección por rol**
 > 2. ¿Quién crea usuarios? **Provisional: solo el Admin, sin self-registration**
 > 3. ¿Usuario puede pertenecer a N operadores? **Provisional: sí, multi-operador habilitado**
@@ -411,12 +424,14 @@ El Admin gestiona todos los datos de usuario (nombre, email, rol, operadores). U
 ## 10. Dependencias y referencias
 
 ### ADRs aplicables
+
 - **ADR-0001** — Stack: Laravel 12 + Vue 3 + MySQL
 - **ADR-0002** — Auth: Sanctum cookie-based + Spatie laravel-permission
 - **ADR-0003** — Multi-tenant a nivel Operador (por columna `operator_id`)
 - **ADR-0008** — Modelo de desarrollo: dev + Claude Code sobre andamio DDE
 
 ### Artículos de constitución
+
 - **Backend Artículo I** — Stack no negociable
 - **Backend Artículo II** — Arquitectura interna (FormRequest → Controller → Service → Model → Resource)
 - **Backend Artículo V** — Reglas de negocio críticas (incluye CAA vencido como bloqueante)
@@ -427,6 +442,7 @@ El Admin gestiona todos los datos de usuario (nombre, email, rol, operadores). U
 - **Frontend Artículo VI** — Operador activo / multi-tenant
 
 ### Entidades del modelo de datos involucradas
+
 - `users` — usuarios del sistema
 - `operators` — tenants principales (razón social, CUIT, CAA, timezone)
 - `operator_user` — pivot n:m de pertenencia usuario-operador
@@ -441,6 +457,7 @@ El Admin gestiona todos los datos de usuario (nombre, email, rol, operadores). U
 - `residue_types` — catálogo de tipos de residuo (read-only, seed)
 
 ### Documentos de referencia
+
 - `CONTEXTO-SESION-GASTON.md` secciones 6 (preguntas bloqueantes) y 7 (flujos diseñados)
 - `CONTEXTO-PROYECTO-SANA.md` secciones 5 (ADRs), 6 (modelo de datos), 7 (reglas de negocio críticas)
 - `docs/01-disenar/data-model.md` — schema completo
@@ -448,4 +465,4 @@ El Admin gestiona todos los datos de usuario (nombre, email, rol, operadores). U
 
 ---
 
-*Flujo formalizado a partir de `CONTEXTO-SESION-GASTON.md` sección 7. Incluye 6 decisiones cerradas con criterio conservador MVP (sección 9). Pendiente de validación por el equipo: las tres respuestas provisionales de Auth marcadas con ⚠️ y la consulta a especialista regulatorio sobre política de password antes de pasar a `/speckit-specify`.*
+_Flujo formalizado a partir de `CONTEXTO-SESION-GASTON.md` sección 7. Incluye 6 decisiones cerradas con criterio conservador MVP (sección 9). Pendiente de validación por el equipo: las tres respuestas provisionales de Auth marcadas con ⚠️ y la consulta a especialista regulatorio sobre política de password antes de pasar a `/speckit-specify`._

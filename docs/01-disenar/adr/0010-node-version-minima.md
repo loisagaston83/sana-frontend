@@ -26,6 +26,7 @@ fácil de pasar por alto. Al ejecutar `npm run dev`, Vite falló
 con "Cannot find module '@rolldown/binding-win32-x64-msvc'".
 
 Diagnóstico:
+
 - El bug es npm/cli#4828: con Node debajo del engines mínimo,
   npm puede silenciar optional deps de bindings nativos sin
   reportar error claro.
@@ -42,20 +43,24 @@ reproducir el mismo bug al clonar y correr `npm install`.
 ## Opciones consideradas
 
 **A. Sin pin explícito en el repo**
+
 - Pros: cero archivos extra, devs eligen su Node.
 - Contras: el bug que vivimos en sesión 4 se reproduce con cada
   dev nuevo. Deuda silenciosa.
 
 **B. Solo .nvmrc, sin ADR**
+
 - Pros: nvm/fnm/volta lo detectan automáticamente.
 - Contras: sin contexto de por qué esa versión. Si alguien lo
   modifica para "actualizar", pierde el racional del pin.
 
 **C. .nvmrc + ADR**
+
 - Pros: tooling automático + documentación del por qué.
 - Contras: 2 archivos en lugar de 1.
 
 **D. Pinear también `volta` o `corepack` con package manager**
+
 - Pros: más estricto, force version match.
 - Contras: invasivo, asume tooling adicional en el entorno del
   dev. Diferido a futuro si aparece el problema.
@@ -77,6 +82,7 @@ descarta pero no se prueba sistemáticamente en este proyecto.
 ## Consecuencias
 
 Positivas:
+
 - Devs con nvm/fnm/volta switchean automáticamente al entrar al
   directorio.
 - El bug del binding nativo de Rolldown no se reproduce en
@@ -85,6 +91,7 @@ Positivas:
   la versión.
 
 Trade-off:
+
 - Devs sin nvm/fnm/volta tienen que upgradear Node manualmente.
   El `.nvmrc` no se aplica solo.
 - La versión pineada (22.12.0) va a quedar desactualizada en
@@ -92,6 +99,7 @@ Trade-off:
   si no rompe nada.
 
 Acciones:
+
 - Documentar el setup de Node en `docs/02-ejecutar/setup-local.md`
   cuando ese archivo exista (TODO sesión 5+).
 - Cuando se defina el modelo de despliegue de producción

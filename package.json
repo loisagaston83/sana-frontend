@@ -13,8 +13,8 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,vue,json,md}\" \"*.{ts,json,md}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,vue,json,md}\" \"*.{ts,json,md}\""
+    "format": "prettier --write \"src/**/*.{ts,vue,json,md}\" \"*.{ts,json,md}\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,json,md}\" \"*.{ts,json,md}\" \"docs/**/*.md\""
   },
   "dependencies": {
     "pinia": "^3.0.4",

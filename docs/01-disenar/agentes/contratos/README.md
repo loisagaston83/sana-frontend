@@ -26,8 +26,8 @@
 
 ## Archivos de contratos
 
-| Archivo | Agente |
-|---|---|
-| `eventos-trazabilidad.md` | Agente de Trazabilidad |
-| `eventos-logistica.md` | Agente de Logística |
-| `eventos-reportes.md` | Agente de Reportes Regulatorios |
+| Archivo                   | Agente                          |
+| ------------------------- | ------------------------------- |
+| `eventos-trazabilidad.md` | Agente de Trazabilidad          |
+| `eventos-logistica.md`    | Agente de Logística             |
+| `eventos-reportes.md`     | Agente de Reportes Regulatorios |

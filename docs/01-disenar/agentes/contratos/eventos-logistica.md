@@ -4,12 +4,12 @@
 
 ## Eventos
 
-| Dir. | Evento | Descripción | Payload clave |
-|---|---|---|---|
-| ← Recibe | SOLICITUD_RECOL | Nueva solicitud de recolección (manual o predictiva) | generador_id, volumen_estimado, ventana_horaria, prioridad |
-| ← Recibe | RUTA_REOPTIMIZAR | Cambio que invalida una ruta activa | ruta_id, motivo, nuevas_prioridades[], timestamp |
-| → Emite | RECOLECCION_COMPLETADA | Chofer cerró la recolección en campo | ruta_id, lote_ids[], chofer_id, timestamp_fin, foto_evidencia_url |
-| → Emite | ETA_UPDATED | Actualización de hora estimada de llegada | parada_id, eta_nuevo, chofer_id, motivo_desvio |
+| Dir.     | Evento                 | Descripción                                          | Payload clave                                                     |
+| -------- | ---------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
+| ← Recibe | SOLICITUD_RECOL        | Nueva solicitud de recolección (manual o predictiva) | generador_id, volumen_estimado, ventana_horaria, prioridad        |
+| ← Recibe | RUTA_REOPTIMIZAR       | Cambio que invalida una ruta activa                  | ruta_id, motivo, nuevas_prioridades[], timestamp                  |
+| → Emite  | RECOLECCION_COMPLETADA | Chofer cerró la recolección en campo                 | ruta_id, lote_ids[], chofer_id, timestamp_fin, foto_evidencia_url |
+| → Emite  | ETA_UPDATED            | Actualización de hora estimada de llegada            | parada_id, eta_nuevo, chofer_id, motivo_desvio                    |
 
 ## Notas
 

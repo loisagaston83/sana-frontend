@@ -17,6 +17,7 @@ Las entidades capturables offline (Pickup, PickupItem, PickupAttachment) se crea
 ## Decisión
 
 **Opción A.** Las tablas de entidades offline tienen dos columnas de ID:
+
 - `id bigint auto_increment` — para uso interno (JOINs, índices). No se expone en la API.
 - `uuid char(36) unique` — generado en cliente. Es el ID que viaja por la API.
 

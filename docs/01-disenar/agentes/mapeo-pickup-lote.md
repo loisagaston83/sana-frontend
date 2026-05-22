@@ -9,9 +9,9 @@ El MVP usa el modelo Pickup-céntrico (ADR-0004) donde la unidad operativa es el
 ## El mapeo propuesto
 
 | Concepto en V2 (agentes) | Entidad en MVP (Laravel) |
-|---|---|
-| Lote | `PickupItem` |
-| Transacción operativa | `Pickup` |
+| ------------------------ | ------------------------ |
+| Lote                     | `PickupItem`             |
+| Transacción operativa    | `Pickup`                 |
 
 - Un **Lote** en el contexto de agentes corresponde a un **PickupItem** del modelo de datos del MVP
 - El **Pickup** es la transacción operativa que agrupa N Lotes recogidos en una misma visita
@@ -20,11 +20,11 @@ El MVP usa el modelo Pickup-céntrico (ADR-0004) donde la unidad operativa es el
 
 ## Distribución por agente
 
-| Agente | Opera sobre | Razón |
-|---|---|---|
-| Trazabilidad | `PickupItem` (cada contenedor individual) | Cadena de custodia individual por tipo de residuo |
-| Logística | `Pickup` (la visita como unidad logística) | Optimización de rutas por paradas, no por ítem |
-| Reportes | Ambos según contexto | Manifiestos por Pickup; reportes regulatorios agregados por PickupItem/tipo |
+| Agente       | Opera sobre                                | Razón                                                                       |
+| ------------ | ------------------------------------------ | --------------------------------------------------------------------------- |
+| Trazabilidad | `PickupItem` (cada contenedor individual)  | Cadena de custodia individual por tipo de residuo                           |
+| Logística    | `Pickup` (la visita como unidad logística) | Optimización de rutas por paradas, no por ítem                              |
+| Reportes     | Ambos según contexto                       | Manifiestos por Pickup; reportes regulatorios agregados por PickupItem/tipo |
 
 ## Decisión pendiente para V2
 

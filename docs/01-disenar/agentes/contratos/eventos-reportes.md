@@ -4,12 +4,12 @@
 
 ## Eventos
 
-| Dir. | Evento | Descripción | Payload clave |
-|---|---|---|---|
+| Dir.     | Evento             | Descripción                                      | Payload clave                                                    |
+| -------- | ------------------ | ------------------------------------------------ | ---------------------------------------------------------------- |
 | ← Recibe | MANIFIESTO_TRIGGER | Estado RECOLECTADO confirmado por el orquestador | lote_id, generador_id, operador_id, chofer_id, fecha_recoleccion |
-| ← Recibe | COMPLIANCE_CHECK | Trigger periódico o ante disposición final | operador_id, periodo, jurisdiccion, obligaciones[] |
-| → Emite | DOC_GENERADO | PDF generado y firmado digitalmente | doc_id, tipo_doc, lote_id, storage_url, hash_sha256 |
-| → Emite | ALERTA_VENCIMIENTO | Obligación regulatoria próxima a vencer | operador_id, obligacion, organismo, fecha_limite, dias_restantes |
+| ← Recibe | COMPLIANCE_CHECK   | Trigger periódico o ante disposición final       | operador_id, periodo, jurisdiccion, obligaciones[]               |
+| → Emite  | DOC_GENERADO       | PDF generado y firmado digitalmente              | doc_id, tipo_doc, lote_id, storage_url, hash_sha256              |
+| → Emite  | ALERTA_VENCIMIENTO | Obligación regulatoria próxima a vencer          | operador_id, obligacion, organismo, fecha_limite, dias_restantes |
 
 ## Notas
 

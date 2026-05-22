@@ -10,15 +10,15 @@ Generado → Recolección solicitada → En ruta → Recolectado → Recibido en
 
 ## Tabla de transiciones
 
-| Estado | Agente dueño | Trigger de entrada | Output / evento emitido |
-|---|---|---|---|
-| Generado | Trazabilidad | Foto capturada + metadata de origen; IA clasifica tipo | LOTE_GENERADO; QR/RFID vinculado |
-| Recolección solicitada | Logística | Solicitud manual del cliente o trigger predictivo | SOLICITUD_RECOL; Logística arma ruta VRP |
-| En ruta | Logística | Asignación de chofer y ruta optimizada | ETA_ESTIMADO al portal; tracking GPS |
-| Recolectado | Orquestador (handoff doble) | QR escaneado + foto + firma digital del generador | RECOL_COMPLETADA (Logística) + LOTE_TRANSFERIDO (Trazabilidad); trigger de manifiesto |
-| Recibido en planta | Trazabilidad | Escaneo QR/RFID; match contra manifiesto | DISCREPANCIA si desajuste; RECEPCION_OK si match; asignación de proceso |
-| En tratamiento | Trazabilidad | Asignación de proceso según tipo de residuo | Registro de parámetros de ciclo; alerta mantenimiento |
-| Dispuesto | Trazabilidad | Confirmación de disposición final | DISPOSICION_CONFIRMADA; trigger de certificado |
+| Estado                 | Agente dueño                | Trigger de entrada                                     | Output / evento emitido                                                               |
+| ---------------------- | --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Generado               | Trazabilidad                | Foto capturada + metadata de origen; IA clasifica tipo | LOTE_GENERADO; QR/RFID vinculado                                                      |
+| Recolección solicitada | Logística                   | Solicitud manual del cliente o trigger predictivo      | SOLICITUD_RECOL; Logística arma ruta VRP                                              |
+| En ruta                | Logística                   | Asignación de chofer y ruta optimizada                 | ETA_ESTIMADO al portal; tracking GPS                                                  |
+| Recolectado            | Orquestador (handoff doble) | QR escaneado + foto + firma digital del generador      | RECOL_COMPLETADA (Logística) + LOTE_TRANSFERIDO (Trazabilidad); trigger de manifiesto |
+| Recibido en planta     | Trazabilidad                | Escaneo QR/RFID; match contra manifiesto               | DISCREPANCIA si desajuste; RECEPCION_OK si match; asignación de proceso               |
+| En tratamiento         | Trazabilidad                | Asignación de proceso según tipo de residuo            | Registro de parámetros de ciclo; alerta mantenimiento                                 |
+| Dispuesto              | Trazabilidad                | Confirmación de disposición final                      | DISPOSICION_CONFIRMADA; trigger de certificado                                        |
 
 ---
 
