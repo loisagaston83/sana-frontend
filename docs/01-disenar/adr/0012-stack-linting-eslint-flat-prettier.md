@@ -115,7 +115,7 @@ Adoptar Opción A. Detalles:
 6. **Sin `eslint-plugin-vuejs-accessibility`**. Diferido. No hay views
    con interacción real todavía (solo `HomeView.vue` placeholder).
    Activarlo sobre código sintético no produce señal útil.
-   Candidato a ADR-0013 cuando haya 3+ views con interacción.
+   Candidato a próximo ADR libre cuando haya 3+ views con interacción.
 
 7. **Sin `.editorconfig`, sin Husky, sin lint-staged**. Fuera de scope.
    Lint-staged sin remote configurado (P2 bloqueado por Pablo) es
@@ -187,7 +187,7 @@ Adoptar Opción A. Detalles:
 **Diferido:**
 
 - A11y rules (`eslint-plugin-vuejs-accessibility`): candidato a
-  ADR-0013 cuando haya 3+ views con interacción real.
+  próximo ADR libre cuando haya 3+ views con interacción real.
 - Umbral de coverage en Vitest: decidir con feature real (SANA-1).
 - Husky + lint-staged: decidir cuando haya remote configurado
   (bloqueado por P2 de Pablo).

@@ -16,6 +16,7 @@
 | ADR-0010 | Versión mínima de Node.js (22.12.0)                        | Aceptada |
 | ADR-0011 | Validación de variables de entorno con Valibot             | Aceptada |
 | ADR-0012 | Stack de linting — ESLint 9 flat + Prettier                | Aceptada |
+| ADR-0013 | Ubicación de stores Pinia — shared vs feature-scoped       | Aceptada |
 
 ## Reglas
 
