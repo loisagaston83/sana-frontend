@@ -9,11 +9,11 @@ Lado frontend del flujo cookie-based descrito en la skill `auth-sanctum-spatie` 
 
 ## Configuración de Axios
 
-`src/config/axios.ts`:
+`src/api/client.ts`:
 
 ```ts
 import axios from 'axios'
-import { env } from './env'
+import { env } from '@/config/env'
 
 export const api = axios.create({
   baseURL: env.VITE_API_BASE_URL,
@@ -101,7 +101,7 @@ Usar `loadProfile` después de login y al iniciar la app. `fetchProfile` solo pa
 ## permissionsStore — fuente de verdad de UI
 
 ```ts
-// src/shared/store/permissions.ts
+// src/shared/stores/permissionsStore.ts
 export const usePermissionsStore = defineStore('permissions', {
   state: () => ({
     permissions: [] as string[],
@@ -127,7 +127,7 @@ Patrón obligatorio: cada feature tiene su `useXxxPermissions.ts`:
 ```ts
 // src/features/manifest/hooks/useManifestPermissions.ts
 import { computed } from 'vue'
-import { usePermissionsStore } from '@/shared/store/permissions'
+import { usePermissionsStore } from '@/shared/stores/permissionsStore'
 
 export function useManifestPermissions() {
   const p = usePermissionsStore()
@@ -200,7 +200,7 @@ const initApp = async () => {
 ## Operador activo
 
 ```ts
-// src/shared/store/operator.ts
+// src/shared/stores/operatorStore.ts
 export const useOperatorStore = defineStore('operator', {
   state: () => ({
     available: [] as Operator[],
@@ -255,4 +255,5 @@ No hay tokens que limpiar — la cookie la elimina el back.
 
 - Sanctum SPA: https://laravel.com/docs/sanctum#spa-authentication
 - ADR-0002 en `docs/01-disenar/adr/`.
+- ADR-0013 en `docs/01-disenar/adr/`.
 - Skill `auth-sanctum-spatie` en el back.
