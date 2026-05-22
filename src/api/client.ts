@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosError } from 'axios'
 import { env } from '@/config/env'
-import { useOperatorStore } from '@/stores/operatorStore'
+import { useOperatorStore } from '@/shared/stores/operatorStore'
 
 /**
  * Paths que NO requieren X-Operator-Id en el request.
