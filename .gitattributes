@@ -1,0 +1,31 @@
+# .gitattributes — sana-front
+#
+# Normalizacion de line endings:
+# - Index siempre en LF (eol=lf)
+# - text=auto: Git detecta text/binary por contenido
+# - Working tree en Windows puede tener CRLF si core.autocrlf=true
+# - Working tree en Linux/macOS siempre LF
+#
+# Anula core.autocrlf y core.eol para los paths matcheados.
+
+* text=auto eol=lf
+
+# Binarios explicitos (no normalizar, no diff textual)
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.eot    binary
+*.pdf    binary
+
+# Lockfiles: text con LF explicito (evitar discrepancias cross-platform)
+package-lock.json text eol=lf
+
+# SVG: tratar como text (es XML). Heredan * text=auto eol=lf.
+# No agregar regla explicita salvo que aparezca un caso problematico.
