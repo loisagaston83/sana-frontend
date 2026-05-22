@@ -26,6 +26,20 @@ export default tseslint.config(
   ...vue.configs['flat/recommended'],
   ...vueTsConfig(),
   {
+    name: 'app/typescript-overrides',
+    files: ['**/*.{ts,mts,tsx,vue}'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
+    },
+  },
+  {
     name: 'app/language-options',
     languageOptions: {
       globals: {
