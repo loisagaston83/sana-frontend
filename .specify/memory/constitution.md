@@ -14,13 +14,16 @@ Para entender el dominio completo, leer en orden:
 ## I. Stack y plataforma (no negociable)
 
 - **Framework:** Vue 3 + TypeScript.
-- **Build:** Vite 6.
+- **Build:** Vite.
 - **Estado:** Pinia con `pinia-plugin-persistedstate` solo para stores globales.
-- **Router:** Vue Router 4.
-- **Estilos:** Tailwind CSS + SASS (SASS solo para casos complejos).
+- **Router:** Vue Router.
+- **Estilos:** Tailwind CSS 4 + SASS (SASS solo para casos complejos).
 - **HTTP:** Axios con `withCredentials: true` (Sanctum cookie-based).
 - **Testing:** Vitest + Vue Test Utils.
 - **Linting:** ESLint.
+- **Node:** >=22.12.0 (pineado en `.nvmrc`, ADR-0010).
+
+Las versiones específicas (minors y patches) se gobiernan en `package.json`. Esta sección pinea solo los majors con impacto operativo en la arquitectura.
 
 ## II. Estructura por features (no negociable)
 

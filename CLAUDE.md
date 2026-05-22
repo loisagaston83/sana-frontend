@@ -7,13 +7,14 @@ Este archivo es el **contexto raíz** para trabajar con IA en este repo. Se carg
 ## Stack
 
 - **Framework**: Vue 3 + TypeScript
-- **Build**: Vite 6
+- **Build**: Vite
 - **Estado**: Pinia (con `pinia-plugin-persistedstate`)
-- **Router**: Vue Router 4
-- **Estilos**: Tailwind CSS + SASS
+- **Router**: Vue Router
+- **Estilos**: Tailwind CSS 4 + SASS
 - **HTTP**: Axios (con `withCredentials: true` para Sanctum)
 - **Testing**: Vitest + Vue Test Utils
 - **Linting**: ESLint
+- **Node**: >=22.12.0 (pineado en `.nvmrc`, ADR-0010)
 
 ## Paquetes clave
 

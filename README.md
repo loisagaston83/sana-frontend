@@ -4,7 +4,7 @@ SPA Vue 3 + TypeScript de la plataforma SANA.
 
 ## Stack
 
-Vue 3 · TypeScript · Vite 6 · Pinia · Tailwind CSS · Axios · Vitest · Bitbucket Pipelines.
+Vue 3 · TypeScript · Vite · Pinia · Tailwind CSS 4 · Axios · Vitest · Bitbucket Pipelines · Node >=22.12.0.
 
 Ver `CLAUDE.md` para contexto completo y `docs/01-disenar/adr/0001-stack.md` para la justificación.
 
