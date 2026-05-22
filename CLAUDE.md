@@ -18,14 +18,14 @@ Este archivo es el **contexto raíz** para trabajar con IA en este repo. Se carg
 
 ## Paquetes clave
 
-| Paquete | Uso |
-|---|---|
-| `@headlessui/vue` | Componentes accesibles (modales, dropdowns) |
-| `@heroicons/vue` | Iconografía |
-| `@vueuse/core` | Composables utilitarios |
-| `sweetalert2` | Alertas y confirmaciones |
-| `vue-multiselect` | Selects avanzados |
-| `@vuepic/vue-datepicker` | Date picker |
+| Paquete                  | Uso                                         |
+| ------------------------ | ------------------------------------------- |
+| `@headlessui/vue`        | Componentes accesibles (modales, dropdowns) |
+| `@heroicons/vue`         | Iconografía                                 |
+| `@vueuse/core`           | Composables utilitarios                     |
+| `sweetalert2`            | Alertas y confirmaciones                    |
+| `vue-multiselect`        | Selects avanzados                           |
+| `@vuepic/vue-datepicker` | Date picker                                 |
 
 Heredado del estilo Matrice. Sumar paquetes solo cuando se justifique en un ADR (`docs/01-disenar/adr/`).
 
@@ -64,9 +64,9 @@ Patrón: un composable por feature (`useClaimPermissions`, `useManifestPermissio
 export function useManifestPermissions() {
   const p = usePermissionsStore()
   return {
-    canCreate:    computed(() => p.has('manifest.create')),
-    canApprove:   computed(() => p.has('manifest.approve')),
-    canExport:    computed(() => p.has('manifest.export')),
+    canCreate: computed(() => p.has('manifest.create')),
+    canApprove: computed(() => p.has('manifest.approve')),
+    canExport: computed(() => p.has('manifest.export')),
   }
 }
 ```
@@ -81,11 +81,11 @@ El frontend guarda el operador activo en `operatorStore` y lo envía como header
 
 Este proyecto usa metodología **DDE — Descubrir / Diseñar / Ejecutar**.
 
-| Fase | Skill | Carpeta | Carga en contexto |
-|---|---|---|---|
-| Descubrir | `descubrir` | `docs/00-descubrir/` | brief, supuestos, riesgos, glosario |
-| Diseñar | `disenar` | `docs/01-disenar/` | ADRs, wireframes, contratos API |
-| Ejecutar | `ejecutar-front` + especializada | feature tocado + ADR | módulo tocado, no todo `src/` |
+| Fase      | Skill                            | Carpeta              | Carga en contexto                   |
+| --------- | -------------------------------- | -------------------- | ----------------------------------- |
+| Descubrir | `descubrir`                      | `docs/00-descubrir/` | brief, supuestos, riesgos, glosario |
+| Diseñar   | `disenar`                        | `docs/01-disenar/`   | ADRs, wireframes, contratos API     |
+| Ejecutar  | `ejecutar-front` + especializada | feature tocado + ADR | módulo tocado, no todo `src/`       |
 
 **Regla de oro de tokens**: al pedir algo a la IA, decir en qué fase estás y en qué feature. La skill `ejecutar-front` define exactamente qué cargar para tareas comunes (crear feature, agregar pantalla, agregar permiso).
 

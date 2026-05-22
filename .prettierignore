@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+coverage/
+
+# Cache
+.eslintcache
+
+# Tooling
+.specify/
+.claude/
+
+# Lock files (Prettier no los formatea bien)
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Misc
+*.log
