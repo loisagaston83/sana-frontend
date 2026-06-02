@@ -1,0 +1,43 @@
+import { apiClient } from '@/api'
+import { apiRoutes } from '@/config/api.routes'
+import type { User } from '../types/user'
+
+/**
+ * Capa de service de auth — wrappers HTTP PUROS sobre el cliente Axios.
+ *
+ * No maneja estado ni orquesta flujo: las tres funciones son atómicas e
+ * independientes. La composición (ej. csrf-cookie ANTES de login) es
+ * responsabilidad del store (useAuthStore, F2a-3), no de este service.
+ * Así el service queda trivialmente testeable y sin lógica de flujo.
+ */
+
+interface Credentials {
+  email: string
+  password: string
+}
+
+/**
+ * Dispara la cookie XSRF de Sanctum. GET fuera del prefijo /api/v1
+ * (excepción del mapa de rutas). No devuelve nada útil.
+ */
+export async function getCsrfCookie(): Promise<void> {
+  await apiClient.get(apiRoutes.csrfCookie)
+}
+
+/**
+ * POST /api/v1/login. Devuelve el User ya desempaquetado.
+ * Doble desempaquetado: Axios envuelve en `response.data`, el backend
+ * envuelve en `{ data: {...} }` → el User real está en `response.data.data`.
+ */
+export async function login(credentials: Credentials): Promise<User> {
+  const response = await apiClient.post<{ data: User }>(apiRoutes.login, credentials)
+  return response.data.data
+}
+
+/**
+ * POST /api/v1/logout. Reusa la sesión viva (no requiere csrf-cookie
+ * aparte). No devuelve nada útil.
+ */
+export async function logout(): Promise<void> {
+  await apiClient.post(apiRoutes.logout)
+}
