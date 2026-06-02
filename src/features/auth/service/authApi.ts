@@ -66,3 +66,18 @@ interface ResetPasswordPayload {
 export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
   await apiClient.post(apiRoutes.resetPassword, payload)
 }
+
+interface ActivateAccountPayload {
+  token: string
+  password: string
+  password_confirmation: string
+}
+
+/**
+ * POST /api/v1/activate. Wrapper puro: el caller dispara getCsrfCookie antes.
+ * Activa la cuenta definiendo su contraseña; el token identifica al usuario
+ * (NO se manda email). Tras 200 la cuenta queda 'active' → puede iniciar sesión.
+ */
+export async function activate(payload: ActivateAccountPayload): Promise<void> {
+  await apiClient.post(apiRoutes.activate, payload)
+}

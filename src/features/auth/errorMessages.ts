@@ -11,6 +11,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   account_not_activated: 'Tu cuenta no está activada. Revisá tu email de activación.',
   invalid_reset_token: 'El enlace de recuperación venció o ya fue usado. Pedí uno nuevo.',
   same_password: 'La nueva contraseña no puede ser igual a la actual.',
+  invalid_activation_token: 'El enlace de activación venció o ya fue usado. Iniciá sesión para pedir uno nuevo.',
 }
 
 const FALLBACK = 'Ocurrió un error. Intentá de nuevo.'

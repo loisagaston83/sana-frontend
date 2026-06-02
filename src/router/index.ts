@@ -26,6 +26,11 @@ const router = createRouter({
       name: 'reset-password',
       component: () => import('@/features/auth/views/ResetPasswordView.vue'),
     },
+    {
+      path: '/activar',
+      name: 'activate',
+      component: () => import('@/features/auth/views/ActivateView.vue'),
+    },
   ],
 })
 
