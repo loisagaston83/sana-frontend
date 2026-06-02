@@ -36,3 +36,17 @@ export function getAuthErrorMessage(error: unknown): string {
   }
   return FALLBACK
 }
+
+/**
+ * Extrae el `code` crudo del error (sin mapear a mensaje). Lo usa la UI cuando
+ * necesita decidir comportamiento según el code, no solo mostrarlo — ej. el CTA
+ * de reenvío de activación ante `account_not_activated`. Devuelve null si no es
+ * error de axios o no trae code.
+ */
+export function getAuthErrorCode(error: unknown): string | null {
+  if (axios.isAxiosError(error)) {
+    const body = error.response?.data as ApiErrorBody | undefined
+    return body?.code ?? null
+  }
+  return null
+}

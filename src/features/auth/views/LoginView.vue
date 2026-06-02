@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/useAuthStore'
-import { getAuthErrorMessage } from '../errorMessages'
+import { getAuthErrorMessage, getAuthErrorCode } from '../errorMessages'
+import { getCsrfCookie, resendActivation } from '../service/authApi'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -11,18 +12,39 @@ const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
+const showResend = ref(false)
+const resendLoading = ref(false)
+const resendDone = ref(false)
 
 async function onSubmit() {
   if (loading.value) return
   errorMsg.value = ''
+  showResend.value = false
+  resendDone.value = false
   loading.value = true
   try {
     await authStore.login({ email: email.value, password: password.value })
     router.push('/')
   } catch (error) {
     errorMsg.value = getAuthErrorMessage(error)
+    showResend.value = getAuthErrorCode(error) === 'account_not_activated'
   } finally {
     loading.value = false
+  }
+}
+
+async function onResend() {
+  if (resendLoading.value) return
+  resendLoading.value = true
+  try {
+    await getCsrfCookie()
+    await resendActivation(email.value)
+  } catch {
+    // best-effort: el mensaje al usuario es anti-enumeración igual; no exponemos
+    // fallos (coherente con el silencio del back).
+  } finally {
+    resendLoading.value = false
+    resendDone.value = true
   }
 }
 </script>
@@ -39,6 +61,26 @@ async function onSubmit() {
       >
         {{ errorMsg }}
       </p>
+
+        <div v-if="showResend && !resendDone" class="mb-4">
+          <button
+            type="button"
+            :disabled="resendLoading"
+            data-test="login-resend"
+            @click="onResend"
+            class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ resendLoading ? 'Reenviando...' : 'Reenviar email de activación' }}
+          </button>
+        </div>
+
+        <p
+          v-if="resendDone"
+          data-test="login-resend-done"
+          class="mb-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+        >
+          Si tu cuenta está pendiente de activación, te reenviamos el email. Revisá tu bandeja.
+        </p>
 
       <form class="space-y-4" @submit.prevent="onSubmit">
         <div>

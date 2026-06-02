@@ -81,3 +81,12 @@ interface ActivateAccountPayload {
 export async function activate(payload: ActivateAccountPayload): Promise<void> {
   await apiClient.post(apiRoutes.activate, payload)
 }
+
+/**
+ * POST /api/v1/activate/resend. Wrapper puro: el caller dispara getCsrfCookie
+ * antes. Silencioso/anti-enumeración (mismo 200 exista o no la cuenta pendiente;
+ * rate-limit 3/h por email en el back). No devuelve nada útil.
+ */
+export async function resendActivation(email: string): Promise<void> {
+  await apiClient.post(apiRoutes.activateResend, { email })
+}
