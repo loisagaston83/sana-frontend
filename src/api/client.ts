@@ -1,13 +1,25 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosError } from 'axios'
 import { env } from '@/config/env'
+import { apiRoutes } from '@/config/api.routes'
 import { useOperatorStore } from '@/shared/stores/operatorStore'
 
 /**
  * Paths que NO requieren X-Operator-Id en el request.
- * Endpoints de bootstrap de sesion donde aun no hay operador
- * seleccionado.
+ * Flujos pre-sesion (csrf-cookie + auth publicos) donde aun no hay
+ * operador seleccionado. Se listan explicitamente porque operatorStore
+ * persiste activeId: un activeId stale de una sesion previa haria que el
+ * guard `activeId !== null` filtre el header en flujos pre-sesion.
+ * changePassword NO va aca: es post-sesion (auth:sanctum), el operador aplica.
  */
-const OPERATOR_WHITELIST: readonly string[] = ['/sanctum/csrf-cookie', '/login', '/logout'] as const
+const OPERATOR_WHITELIST: readonly string[] = [
+  apiRoutes.csrfCookie,
+  apiRoutes.login,
+  apiRoutes.logout,
+  apiRoutes.forgotPassword,
+  apiRoutes.resetPassword,
+  apiRoutes.activate,
+  apiRoutes.activateResend,
+] as const
 
 /**
  * Cliente HTTP configurado para Sanctum cookie-based
