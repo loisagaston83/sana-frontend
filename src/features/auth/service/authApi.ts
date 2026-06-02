@@ -50,3 +50,19 @@ export async function logout(): Promise<void> {
 export async function forgotPassword(email: string): Promise<void> {
   await apiClient.post(apiRoutes.forgotPassword, { email })
 }
+
+interface ResetPasswordPayload {
+  token: string
+  email: string
+  password: string
+  password_confirmation: string
+}
+
+/**
+ * POST /api/v1/reset-password. Wrapper puro: el caller dispara getCsrfCookie
+ * antes. Tras 200 el back invalida todas las sesiones (REGLA-010) → re-login
+ * obligatorio. No devuelve nada útil.
+ */
+export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  await apiClient.post(apiRoutes.resetPassword, payload)
+}
