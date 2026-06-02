@@ -13,6 +13,6 @@ export default defineConfig({
     },
   },
   server: {
-    host: 'sanafront.local',
+    host: 'sanafront.sana.local',
   },
 })
