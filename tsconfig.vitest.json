@@ -10,7 +10,11 @@
     // Vitest runs in a different environment than the application code.
     // Adjust lib and types accordingly.
     "lib": [],
-    "types": ["node", "jsdom"],
+    // pinia-plugin-persistedstate: carga el augmentation `declare module 'pinia'`
+    // (opción `persist`) en el proyecto de tests. El proyecto app lo obtiene vía
+    // main.ts; el de tests lo necesita explícito desde que un test arrastra un
+    // store con persist (cadena useAuthStore→authApi→@/api→client→operatorStore).
+    "types": ["node", "jsdom", "pinia-plugin-persistedstate"],
 
     // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.
     // Specified here to keep it out of the root directory.

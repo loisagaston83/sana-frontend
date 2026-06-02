@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import * as authApi from '../service/authApi'
 import type { User } from '../types/user'
 
 interface Credentials {
@@ -26,9 +27,11 @@ export const useAuthStore = defineStore('auth', {
   },
   actions: {
     async login(credentials: Credentials): Promise<void> {
-      // `credentials` se consume en SANA-1 via authApi.login(credentials).
-      void credentials
-      throw new Error('useAuthStore.login: not implemented — wire in SANA-1')
+      // csrf→login→set-user. Sin try/catch: si csrf o login rechazan, el
+      // error propaga a la LoginView (F3) y this.user queda null (guest).
+      await authApi.getCsrfCookie()
+      const user = await authApi.login(credentials)
+      this.user = user
     },
     async logout(): Promise<void> {
       throw new Error('useAuthStore.logout: not implemented — wire in SANA-1')
