@@ -81,3 +81,39 @@ describe('useAuthStore.login', () => {
     expect(store.isAuthenticated).toBe(false)
   })
 })
+
+describe('useAuthStore.logout', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('happy: llama authApi.logout y deja this.user en null (guest)', async () => {
+    vi.mocked(authApi.logout).mockResolvedValue(undefined)
+
+    const store = useAuthStore()
+    store.user = userFixture // estado autenticado de partida (set directo, más simple que componer login)
+    expect(store.isAuthenticated).toBe(true)
+
+    await store.logout()
+
+    expect(authApi.logout).toHaveBeenCalledOnce()
+    expect(store.user).toBeNull()
+    expect(store.isAuthenticated).toBe(false)
+  })
+
+  it('best-effort (D4): si authApi.logout RECHAZA, NO re-lanza y this.user queda null igual', async () => {
+    vi.mocked(authApi.logout).mockRejectedValue(new Error('500 server error'))
+
+    const store = useAuthStore()
+    store.user = userFixture
+    expect(store.isAuthenticated).toBe(true)
+
+    // A diferencia de login, logout NO re-lanza: resuelve sin throw (best-effort).
+    await expect(store.logout()).resolves.toBeUndefined()
+
+    expect(authApi.logout).toHaveBeenCalledOnce()
+    expect(store.user).toBeNull()
+    expect(store.isAuthenticated).toBe(false)
+  })
+})

@@ -34,7 +34,14 @@ export const useAuthStore = defineStore('auth', {
       this.user = user
     },
     async logout(): Promise<void> {
-      throw new Error('useAuthStore.logout: not implemented — wire in SANA-1')
+      try {
+        await authApi.logout()
+      } catch {
+        // best-effort: si el logout HTTP falla, igual limpiamos local. El interceptor 401
+        // y el expiry de Sanctum cubren el lado server. El botón nunca debe atrapar al usuario.
+      } finally {
+        this.clear()
+      }
     },
     async fetchMe(): Promise<void> {
       throw new Error('useAuthStore.fetchMe: not implemented — wire in SANA-1')
