@@ -1,10 +1,12 @@
 /**
- * Shape minimo para E.2 (bootstrap). Se expande en SANA-1 cuando el
- * back exponga `/api/auth/me` con el contrato completo. Ver
- * data-model.md tabla `users` del back para los campos canonicos.
+ * Shape del usuario autenticado. Matchea el contrato de
+ * POST /api/v1/login → { data: { uuid, name, email, status, operators_count } }.
+ * Ver data-model.md tabla `users` del back para los campos canonicos.
  */
 export interface User {
-  id: number
+  uuid: string
   name: string
   email: string
+  status: 'active' | 'pending_activation' | 'suspended'
+  operators_count: number
 }
