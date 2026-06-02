@@ -62,25 +62,25 @@ async function onResend() {
         {{ errorMsg }}
       </p>
 
-        <div v-if="showResend && !resendDone" class="mb-4">
-          <button
-            type="button"
-            :disabled="resendLoading"
-            data-test="login-resend"
-            @click="onResend"
-            class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {{ resendLoading ? 'Reenviando...' : 'Reenviar email de activación' }}
-          </button>
-        </div>
-
-        <p
-          v-if="resendDone"
-          data-test="login-resend-done"
-          class="mb-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+      <div v-if="showResend && !resendDone" class="mb-4">
+        <button
+          type="button"
+          :disabled="resendLoading"
+          data-test="login-resend"
+          @click="onResend"
+          class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Si tu cuenta está pendiente de activación, te reenviamos el email. Revisá tu bandeja.
-        </p>
+          {{ resendLoading ? 'Reenviando...' : 'Reenviar email de activación' }}
+        </button>
+      </div>
+
+      <p
+        v-if="resendDone"
+        data-test="login-resend-done"
+        class="mb-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+      >
+        Si tu cuenta está pendiente de activación, te reenviamos el email. Revisá tu bandeja.
+      </p>
 
       <form class="space-y-4" @submit.prevent="onSubmit">
         <div>
@@ -97,7 +97,9 @@ async function onResend() {
         </div>
 
         <div>
-          <label for="password" class="mb-1 block text-sm font-medium text-gray-700">Contraseña</label>
+          <label for="password" class="mb-1 block text-sm font-medium text-gray-700"
+            >Contraseña</label
+          >
           <input
             id="password"
             v-model="password"
@@ -119,15 +121,15 @@ async function onResend() {
         </button>
       </form>
 
-        <p class="mt-4 text-center text-sm">
-          <RouterLink
-            to="/recuperar-password"
-            data-test="login-forgot-link"
-            class="text-gray-600 underline hover:text-gray-900"
-          >
-            ¿Olvidaste tu contraseña?
-          </RouterLink>
-        </p>
+      <p class="mt-4 text-center text-sm">
+        <RouterLink
+          to="/recuperar-password"
+          data-test="login-forgot-link"
+          class="text-gray-600 underline hover:text-gray-900"
+        >
+          ¿Olvidaste tu contraseña?
+        </RouterLink>
+      </p>
     </div>
   </main>
 </template>
