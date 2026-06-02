@@ -76,6 +76,16 @@ async function onSubmit() {
           {{ loading ? 'Ingresando...' : 'Ingresar' }}
         </button>
       </form>
+
+        <p class="mt-4 text-center text-sm">
+          <RouterLink
+            to="/recuperar-password"
+            data-test="login-forgot-link"
+            class="text-gray-600 underline hover:text-gray-900"
+          >
+            ¿Olvidaste tu contraseña?
+          </RouterLink>
+        </p>
     </div>
   </main>
 </template>

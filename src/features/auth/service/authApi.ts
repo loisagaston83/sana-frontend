@@ -41,3 +41,12 @@ export async function login(credentials: Credentials): Promise<User> {
 export async function logout(): Promise<void> {
   await apiClient.post(apiRoutes.logout)
 }
+
+/**
+ * POST /api/v1/forgot-password. Wrapper puro: el caller dispara getCsrfCookie
+ * antes (igual que login). 200 anti-enumeración (mismo resultado exista o no
+ * el email, REGLA-011). No devuelve nada útil.
+ */
+export async function forgotPassword(email: string): Promise<void> {
+  await apiClient.post(apiRoutes.forgotPassword, { email })
+}

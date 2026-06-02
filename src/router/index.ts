@@ -16,6 +16,11 @@ const router = createRouter({
       name: 'login',
       component: () => import('@/features/auth/views/LoginView.vue'),
     },
+    {
+      path: '/recuperar-password',
+      name: 'forgot-password',
+      component: () => import('@/features/auth/views/ForgotPasswordView.vue'),
+    },
   ],
 })
 
