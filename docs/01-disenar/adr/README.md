@@ -17,6 +17,7 @@
 | ADR-0011 | Validación de variables de entorno con Valibot             | Aceptada |
 | ADR-0012 | Stack de linting — ESLint 9 flat + Prettier                | Aceptada |
 | ADR-0013 | Ubicación de stores Pinia — shared vs feature-scoped       | Aceptada |
+| ADR-0014 | Ruteo por permiso, aterrizaje por rol                      | Propuesta |
 
 ## Reglas
 
