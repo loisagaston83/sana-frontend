@@ -101,6 +101,7 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 - [ ] T017 [US3] [EXTENDER] Extender `src/features/auth/stores/useAuthStore.ts`: SUMAR `reloadContext()`; extender el `clear()` existente (hoy solo `user=null`) a `clearContext()` que vacíe `roles`/`permissions`/cachés por operador; `$reset` lo provee Pinia (Options API). → pone en GREEN T015
 - [ ] T018 [US3] [CREAR] Punto de rehidratación en bootstrap/guard (**NO `composables/useAuth.ts`**): en `src/main.ts` (o el `beforeEach` del guard, T021) disparar `useAuthStore.hydrate()` si hay sesión válida y `!hydrated`, antes de resolver rutas protegidas. Reusa la acción `hydrate` (T012). → pone en GREEN T016
+  - **Estado (V30):** parte *store* cerrada en `729e3b1` (`hydrate` idempotente con `if (this.hydrated) return` + getter `isAuthenticated = user !== null || hydrated`); satisface el `-> GREEN T016`. **Wiring del caller delegado a T021** (guard `async`: debe `await hydrate()` si `!hydrated` antes de resolver, porque con el getter nuevo `user`/`hydrated` arrancan en `false` tras refresh). **GAP conocido:** el disparo de `hydrate` no tiene RED automatizado en el plan (T016 es store-only; T019 cubre autorización, no el trigger); hoy solo lo valida T034 (quickstart manual). **Mitigación acordada (B+):** sumar al RED de T019 un caso `!hydrated` + sesión válida -> el guard dispara `hydrate` antes de resolver.
 
 **Punto de control (Checkpoint)**: U2 + U3 funcionando — fuente de verdad única, consistente en navegación, refresh y cambio de operador.
 
