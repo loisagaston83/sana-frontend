@@ -1,113 +1,97 @@
-# Implementation Plan: [FEATURE]
+# Plan de Implementación — [FEATURE]  (Implementation Plan)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Rama (Branch)**: `[###-feature-name]` | **Fecha (Date)**: [DATE] | **Spec**: [link]
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Especificación de la feature desde `.specify/specs/[###-feature]/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
+> **Nota.** Esta plantilla la completa el comando `/speckit-plan`. Los encabezados llevan el
+> nombre en español con el ancla en inglés entre paréntesis: el cuerpo y la lectura son en
+> español (convención SANA, D-METODO-SPECKIT), y el string en inglés se conserva para que el
+> flujo del comando referencie cada sección sin ambigüedad. Idioma de contenido: español
+> rioplatense. NO borrar las anclas en inglés de los encabezados.
 
-## Summary
+## Resumen (Summary)
 
-[Extract from feature spec: primary requirement + technical approach from research]
+[Extraído de la spec: requerimiento primario + enfoque técnico. QUÉ resuelve esta feature y
+con qué aproximación, en 3-5 líneas. No reabrir el QUÉ: la spec ya lo fijó.]
 
-## Technical Context
+## Contexto Técnico (Technical Context)
 
 <!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
+  ACCIÓN REQUERIDA: reemplazar con los detalles técnicos reales de la feature.
+  El stack base ya está pre-cargado (es fijo por Constitución, Artículo I). Marcar
+  cualquier incógnita como NEEDS CLARIFICATION.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Lenguaje/Versión (Language/Version)**: TypeScript 5.x sobre Vue 3 (Composition API)
+**Dependencias primarias (Primary Dependencies)**: Vue Router, Pinia, Axios (`withCredentials`), Tailwind 4
+**Build/Tooling**: Vite
+**Almacenamiento (Storage)**: N/A en el cliente — sesión en cookie HttpOnly (Sanctum); sin tokens/permisos en `localStorage`/`sessionStorage` (Art. III, VIII)
+**Testing (Testing)**: Vitest + Vue Test Utils; selectores `data-test` (Art. VII)
+**Plataforma objetivo (Target Platform)**: SPA web (navegadores modernos)
+**Tipo de proyecto (Project Type)**: aplicación web — frontend (consumidor de la API del back)
+**Objetivos de rendimiento (Performance Goals)**: [si aplica; si no, N/A]
+**Restricciones (Constraints)**: multi-tenant por `X-Operator-Id` en cada request (Art. VI); autorización por permiso `can('x.y')`, nunca por rol (Art. IV); offline-first SOLO en la vista del Recolector (Art. V)
+**Escala/Alcance (Scale/Scope)**: [pantallas/áreas que toca esta feature]
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+## Chequeo de Constitución (Constitution Check)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+*GATE: debe pasar antes de la investigación de Phase 0. Re-chequear después del diseño de Phase 1.*
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+[Gates derivados de la constitución frontend (`.specify/memory/constitution.md`). Listar el
+artículo y cómo esta feature lo respeta o, si lo viola, justificarlo en Complexity Tracking.
+Mínimos a verificar en el front: Art. III (sesión cookie, sin tokens en storage) · Art. IV
+(permisos vía composable, nunca en template) · Art. V (offline solo Recolector) · Art. VI
+(operador activo / `X-Operator-Id`) · Art. VII (tests) · Art. VIII (no `hasRole` para UI).]
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+## Estructura del Proyecto (Project Structure)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
-
-## Constitution Check
-
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
-
-## Project Structure
-
-### Documentation (this feature)
+### Documentación (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+.specify/specs/[###-feature]/
+├── spec.md              # El QUÉ (ya existe, no se regenera)
+├── plan.md              # Este archivo (salida de /speckit-plan)
+├── research.md          # Salida de Phase 0 (/speckit-plan), si hay incógnitas que resolver
+├── quickstart.md        # Salida de Phase 1 (/speckit-plan): cómo verificar la feature
+└── tasks.md             # Salida de /speckit-tasks (NO lo crea /speckit-plan)
 ```
 
-### Source Code (repository root)
+> **NO se generan `data-model.md` ni `contracts/` en el front** (D-METODO-SPECKIT §5): el front
+> es **consumidor** de la API, no dueño del modelo de dominio ni de los contratos — esos viven en
+> `sana-back`. La "forma" de los stores del front (estado, no modelo de datos) se documenta
+> **dentro** de `plan.md`, no como artefacto aparte.
+
+### Código Fuente (repository root)
+
 <!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
+  Estructura por features del front (Constitución, Artículo II). Reemplazar/expandir con las
+  rutas reales de la feature. NO incluir etiquetas de "Opción".
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
+├── features/<area>/        # una carpeta por área/feature
+│   ├── views/              # vistas montadas por el router
 │   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+│   ├── hooks/use<Nombre>Permissions.ts   # composable de permisos OBLIGATORIO por feature (Art. IV)
+│   └── services/           # llamadas a la API
+├── stores/                 # Pinia (identidad/permisos, operador activo)
+├── router/                 # rutas + navigation guards (meta.permission / anyPermission / requiresAuth)
+└── lib/ | shared/          # axios con withCredentials, interceptores (X-Operator-Id)
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/  (o *.spec.ts colocados por feature)
+├── unit/                   # composables de permisos, lógica de stores
+└── component/              # componentes con lógica condicional (data-test)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Decisión de estructura (Structure Decision)**: [documentar la estructura elegida y referenciar
+las carpetas reales de esta feature, según la estructura por features del Artículo II.]
 
-## Complexity Tracking
+## Seguimiento de Complejidad (Complexity Tracking)
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+> **Completar SOLO si el Chequeo de Constitución tiene violaciones que haya que justificar.**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violación | Por qué es necesaria | Alternativa más simple, y por qué se descartó |
+|-----------|----------------------|------------------------------------------------|
+| [ej. acceso directo en vez de composable] | [necesidad concreta] | [por qué la vía constitucional no alcanza] |
