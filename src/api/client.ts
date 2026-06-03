@@ -21,6 +21,12 @@ const OPERATOR_WHITELIST: readonly string[] = [
   apiRoutes.activateResend,
 ] as const
 
+export type OperatorRequestError = {
+  kind: 'operator_request'
+  code: 'operator_header_missing' | 'operator_access_denied'
+  status: 400 | 403
+}
+
 /**
  * Cliente HTTP configurado para Sanctum cookie-based
  * (ADR-0002 back) + multi-tenant via X-Operator-Id (decision
@@ -83,6 +89,21 @@ apiClient.interceptors.response.use(
       void import('@/features/auth/stores/useAuthStore').then((m) => m.useAuthStore().clear())
       window.location.href = '/login'
     }
+
+    const data = error.response?.data as { code?: string } | undefined
+    const code = data?.code
+    if (
+      error.response &&
+      (code === 'operator_header_missing' || code === 'operator_access_denied')
+    ) {
+      const normalized: OperatorRequestError = {
+        kind: 'operator_request',
+        code,
+        status: error.response.status as 400 | 403,
+      }
+      return Promise.reject(normalized)
+    }
+
     return Promise.reject(error)
   },
 )
