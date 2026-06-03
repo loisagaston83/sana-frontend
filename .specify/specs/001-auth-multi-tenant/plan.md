@@ -1,8 +1,8 @@
-# Plan de Implementación — [FEATURE]  (Implementation Plan)
+# Plan de Implementación — SANA-1 — fundación de front autenticado (U2–U7)  (Implementation Plan)
 
-**Rama (Branch)**: `[###-feature-name]` | **Fecha (Date)**: [DATE] | **Spec**: [link]
+**Rama (Branch)**: `001-auth-multi-tenant` | **Fecha (Date)**: 2026-06-03 | **Spec**: .specify/specs/001-auth-multi-tenant/spec.md
 
-**Input**: Especificación de la feature desde `.specify/specs/[###-feature]/spec.md`
+**Input**: Especificación de la feature desde `.specify/specs/001-auth-multi-tenant/spec.md`
 
 > **Nota.** Esta plantilla la completa el comando `/speckit-plan`. Los encabezados llevan el
 > nombre en español con el ancla en inglés entre paréntesis: el cuerpo y la lectura son en
