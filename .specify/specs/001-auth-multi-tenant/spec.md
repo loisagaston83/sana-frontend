@@ -6,8 +6,8 @@
 |---|---|
 | **Ticket Jira** | SANA-1 |
 | **Nombre de feature** | SANA-1 front — fundación de front autenticado (U2–U7) |
-| **Estado** | Borrador (pendiente de aprobación de Pablo) |
-| **Aprobado por** | _(pendiente — Pablo Passaglia)_ |
+| **Estado** | Aprobada por Gaston (decisor único, V27) |
+| **Aprobado por** | Gaston (V27) |
 | **Sprint objetivo** | Sprint 1 |
 | **Crítico para demo Iraola (5 de junio)** | Sí — fundación de todo el front autenticado |
 | **Versión del proyecto** | `sana-gaston` |
@@ -287,4 +287,4 @@ Cuando esta unidad pase a `/speckit-plan`, el plan técnico debe abordar (sin re
 
 ---
 
-*Spec generada a partir de `docs/01-disenar/flujos/sana-1-auth.md` y, principalmente, de ADR-0014 (Propuesta). Espeja el formato de `sana-back/.specify/specs/001-auth-multi-tenant/spec.md`. Estado: Borrador — pendiente de aprobación de Pablo y de la ratificación de ADR-0014 antes de pasar a `/speckit-plan`.*
+*Spec generada a partir de `docs/01-disenar/flujos/sana-1-auth.md` y, principalmente, de ADR-0014 (Propuesta). Espeja el formato de `sana-back/.specify/specs/001-auth-multi-tenant/spec.md`. Estado: aprobada por Gaston (decisor único). Pendiente únicamente la ratificación de ADR-0014 vía PR a develop (D-INTEGRACION-V26).*
