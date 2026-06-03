@@ -243,3 +243,83 @@ describe('useAuthStore.hydrate (T011)', () => {
     expect(sessionStorage.length).toBe(0)
   })
 })
+
+/**
+ * Consistencia en cambio de operador y logout (SANA-1, U3 — FRONT-010). reloadContext
+ * re-llama /me/context (scopeado al operador activo vía X-Operator-Id) y REEMPLAZA
+ * roles/permissions, limpiando el contexto del operador anterior ANTES de la llamada
+ * (sin fuga de permisos entre operadores ni siquiera si /me/context falla). clear()/logout
+ * dejan el store completamente limpio. RED hasta T017: hoy reloadContext NO existe y clear()
+ * solo limpia user.
+ */
+describe('useAuthStore.reloadContext + limpieza (T015)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('reloadContext: reemplaza roles/permissions con los del nuevo operador', async () => {
+    const store = useAuthStore()
+    // estado de partida: contexto de un operador anterior
+    store.roles = ['gerente']
+    store.permissions = ['pickup.view']
+    vi.mocked(authApi.meContext).mockResolvedValue({
+      roles: ['admin'],
+      permissions: ['user.view', 'user.edit'],
+    })
+
+    await store.reloadContext()
+
+    expect(store.roles).toEqual(['admin'])
+    expect(store.permissions).toEqual(['user.view', 'user.edit'])
+    expect(vi.mocked(authApi.meContext)).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloadContext fail-safe: si /me/context falla, NO quedan los permisos del operador anterior', async () => {
+    const store = useAuthStore()
+    store.roles = ['gerente']
+    store.permissions = ['pickup.view', 'pickup.edit']
+    vi.mocked(authApi.meContext).mockRejectedValue(new Error('network'))
+
+    await expect(store.reloadContext()).rejects.toBeTruthy()
+
+    // CLAVE de seguridad: el contexto viejo se limpió ANTES de la llamada -> no hay fuga entre operadores.
+    expect(store.roles).toEqual([])
+    expect(store.permissions).toEqual([])
+  })
+
+  it('clear(): limpieza TOTAL del estado (no solo user) — cierra la fuga del 401', () => {
+    const store = useAuthStore()
+    store.user = userFixture
+    store.operators = [{ id: 10, name: 'Op Uno' }]
+    store.roles = ['admin']
+    store.permissions = ['user.view']
+    store.hydrated = true
+
+    store.clear()
+
+    expect(store.user).toBeNull()
+    expect(store.operators).toEqual([])
+    expect(store.roles).toEqual([])
+    expect(store.permissions).toEqual([])
+    expect(store.hydrated).toBe(false)
+  })
+
+  it('logout: deja el store completamente limpio (FRONT-010)', async () => {
+    vi.mocked(authApi.logout).mockResolvedValue(undefined)
+    const store = useAuthStore()
+    store.user = userFixture
+    store.operators = [{ id: 10, name: 'Op Uno' }]
+    store.roles = ['admin']
+    store.permissions = ['user.view']
+    store.hydrated = true
+
+    await store.logout()
+
+    expect(store.user).toBeNull()
+    expect(store.operators).toEqual([])
+    expect(store.roles).toEqual([])
+    expect(store.permissions).toEqual([])
+    expect(store.hydrated).toBe(false)
+  })
+})
