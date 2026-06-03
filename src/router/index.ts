@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
+import { authGuard } from './guard'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -31,22 +31,18 @@ const router = createRouter({
       name: 'activate',
       component: () => import('@/features/auth/views/ActivateView.vue'),
     },
+    {
+      path: '/403',
+      name: 'forbidden',
+      component: () => import('@/shared/components/Forbidden403.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
-router.beforeEach((to) => {
-  // useAuthStore() se INSTANCIA acá dentro: a nivel módulo Pinia podría no
-  // estar activo (main.ts evalúa el import de router antes de createPinia).
-  // El guard corre post-mount, con Pinia ya activo.
-  const authStore = useAuthStore()
-
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return { name: 'login' }
-  }
-  if (to.name === 'login' && authStore.isAuthenticated) {
-    return { name: 'home' }
-  }
-  return true
-})
+// authGuard instancia useAuthStore() adentro: a nivel módulo Pinia podría no
+// estar activo (main.ts evalúa el import de router antes de createPinia). Corre
+// post-mount, con Pinia ya activo. Contrato y reglas en src/router/guard.ts.
+router.beforeEach(authGuard)
 
 export default router
