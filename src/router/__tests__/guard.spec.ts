@@ -85,8 +85,11 @@ describe('authGuard — autorizacion por permiso (T019)', () => {
     expect(router.currentRoute.value.name).toBe('multi')
 
     store.permissions = ['nada'] // ninguno
+    // salir de /multi primero: push a la misma ruta es navegacion duplicada
+    // (vue-router no re-ejecuta el guard) y el assert quedaria en 'multi'.
+    await router.push('/libre').catch(() => {})
     await router.push('/multi').catch(() => {})
-    expect(router.currentRoute.value.name).toBe('forbidden') // stub: 'multi' -> RED
+    expect(router.currentRoute.value.name).toBe('forbidden')
   })
 
   it('nunca lee el rol (FRONT-003): con roles vacios pero permiso correcto, pasa', async () => {
