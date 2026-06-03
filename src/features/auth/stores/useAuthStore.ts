@@ -30,7 +30,7 @@ export const useAuthStore = defineStore('auth', {
     hydrated: false,
   }),
   getters: {
-    isAuthenticated: (state): boolean => state.user !== null,
+    isAuthenticated: (state): boolean => state.user !== null || state.hydrated, // (c) T018: sesion fresca o rehidratada
   },
   actions: {
     async login(credentials: Credentials): Promise<void> {
@@ -51,6 +51,7 @@ export const useAuthStore = defineStore('auth', {
       }
     },
     async hydrate(): Promise<void> {
+      if (this.hydrated) return // idempotente (T018): no re-fetchear /me si ya hidrato
       const me = await authApi.me()
       this.operators = me.operators
       if (me.operators.length === 1) {
