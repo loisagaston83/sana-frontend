@@ -248,7 +248,7 @@ Esta unidad **NO incluye**:
 | # | Punto | Estado |
 |---|---|---|
 | 1 | **ADR-0014 está en estado `Propuesta`**, no `Aceptada` (índice de ADRs). Pasa a `Aceptada` al mergear el PR que lo crea. Esta spec se apoya en una decisión aún no ratificada. | A confirmar (ratificación de ADR-0014) |
-| 2 | **Resolución de landing para super-admin**: ADR-0014 define el mapa para los 5 roles de negocio; el super-admin no figura en esa tabla. Default propuesto: super-admin aterriza en `/` (satisface `user.view`; flujos operator-scoped reservados/no construidos — ADR-0019, sana-back). **PENDIENTE DE CONFIRMACIÓN DE PABLO.** | A confirmar (Pablo) |
+| 2 | **Resolución de landing para super-admin**: ADR-0014 define el mapa para los 5 roles de negocio; el super-admin no figura en esa tabla. **Decisión cerrada por Gaston (V27 §3.5)**: super-admin aterriza en `/` (satisface `user.view`; flujos operator-scoped reservados/no construidos — ADR-0019, sana-back). | Cerrada (Gaston, V27 §3.5) |
 | 3 | **Orden de landing ante multi-rol**: deuda explícita de ADR-0014 (no aplica hoy; cerrar cuando exista multi-rol real). | Diferido (no bloquea esta unidad) |
 
 ### Cerrado (no requiere confirmación para arrancar)
