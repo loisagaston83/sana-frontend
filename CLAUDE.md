@@ -132,4 +132,5 @@ Las cookies de sesión funcionan porque front y back comparten dominio padre. De
 - No reproducir contenido de skills en otros archivos.
 
 <!-- SPECKIT START -->
+Plan activo: `.specify/specs/001-auth-multi-tenant/plan.md` (SANA-1 front — fundación U2–U7)
 <!-- SPECKIT END -->
