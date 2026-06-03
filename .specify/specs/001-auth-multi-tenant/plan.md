@@ -79,8 +79,8 @@ src/
 ├── features/
 │   ├── auth/
 │   │   ├── landing.ts                     # ★ ÚNICO módulo que lee roles[] → ruta-home (ADR-0014)
-│   │   ├── composables/useAuth.ts         # login / logout / hidratación
-│   │   └── services/auth.api.ts           # /me, /me/context, login, logout
+│   │   ├── stores/useAuthStore.ts         # identidad + permisos EN MEMORIA (feature-scoped, Options API): login/logout/hydrate, can()/canAny()
+│   │   └── service/authApi.ts             # me, meContext, login, logout, csrf, forgot, reset, activate, resend
 │   ├── admin/
 │   │   ├── views/AdminHome.vue            # placeholder de '/' (CRUDs P1 en serie posterior)
 │   │   └── hooks/useUserPermissions.ts    # composable de permisos (Art. IV) — ej. user.view
@@ -89,23 +89,22 @@ src/
 │   ├── gerencia/views/GerenciaHome.vue       # placeholder (Gerencia — SANA-N a confirmar)
 │   └── portal/views/PortalHome.vue           # placeholder (portal Generador — SANA-7)
 ├── shared/
-│   ├── stores/authStore.ts                # identidad + permisos EN MEMORIA (ADR-0013 cross-cutting)
-│   ├── stores/operatorStore.ts            # operador activo (persiste SOLO el id; ya existe)
+│   ├── stores/operatorStore.ts            # operador activo (persiste SOLO el id; ya existe — ADR-0013 cross-cutting)
 │   ├── components/AppShell.vue            # shell: operador, switch (si >1), nav filtrada por can()
 │   └── components/Forbidden403.vue        # vista 403
 ├── router/
 │   ├── index.ts                           # rutas + meta (permission / anyPermission / requiresAuth)
 │   └── guard.ts                           # beforeEach: auth + can(); NUNCA lee rol
-└── config/axios.ts                        # interceptores: X-Operator-Id + contrato §8 (400/401/403)
+└── api/client.ts                          # interceptores: X-Operator-Id + contrato §8 (400/401/403)
 
 # Tests (*.spec.ts colocados por feature, Vitest)
 features/**/__tests__/   # composables de permisos, landing, guard, stores; selectores data-test
 ```
 
 **Decisión de estructura (Structure Decision)**: estructura **por features** (Art. II). Lo
-cross-cutting (identidad/permisos, operador activo) vive en `src/shared/stores/` (ADR-0013).
+cross-cutting vive según D3: identidad/permisos en `features/auth/stores/useAuthStore.ts` (feature-scoped, Options API); en `src/shared/stores/` queda SOLO el operador activo (`operatorStore`, ADR-0013).
 El **perímetro del rol** (blindaje Art. VIII) se materializa físicamente: `features/auth/landing.ts`
-es el **único** archivo que importa `authStore.roles`; guard, composables, shell y vistas consumen
+es el **único** archivo que importa `useAuthStore().roles`; guard, composables, shell y vistas consumen
 solo `can('x.y')`. **No** se crean `data-model.md` ni `contracts/` (D-METODO-SPECKIT): el front
 consume la API del back, no es dueño del modelo.
 
@@ -113,14 +112,14 @@ consume la API del back, no es dueño del modelo.
 
 > Diseño del CÓMO. No reabre el QUÉ (spec 001 manda). Sin `data-model.md`/`contracts/` (front consumidor).
 
-### A. Store de identidad/permisos — `shared/stores/authStore.ts` (Pinia, EN MEMORIA)
+### A. Store de identidad/permisos — `features/auth/stores/useAuthStore.ts` (Pinia Options API, feature-scoped, EN MEMORIA)
 - **Estado** (no persistido): `user: { id, name, email } | null`, `operators: Operator[]` (de `/me`), `roles: string[]`, `permissions: string[]` (de `/me/context`), `hydrated: boolean`.
 - **Hidratación** (orden ADR-0014): login → `GET /me` (puebla `user` + `operators`) → fijar operador → `GET /me/context` (puebla `roles` + `permissions`). Recién entonces se resuelve landing/guard.
 - **Autorización**: `can(p: string) → permissions.includes(p)` y `canAny(ps: string[])`. Es la **única** API de autorización que consume el resto de la app.
 - **Recarga al cambiar operador**: acción `reloadContext()` → re-llama `/me/context` con el nuevo `X-Operator-Id`, **reemplaza** `roles`/`permissions` y **limpia cachés en memoria** del operador anterior (resuelve la deuda de spec §8).
 - **Limpieza**: `clearContext()` vacía `roles`/`permissions` + cachés por operador; `$reset` total en logout. **Nunca** persiste permisos ni tokens (Art. III/VIII).
 
-### B. `operatorStore` + interceptor Axios (`config/axios.ts`)
+### B. `operatorStore` + interceptor Axios (`src/api/client.ts`)
 - `operatorStore`: `activeOperatorId: string | null`. **Persiste SOLO el id** (preferencia de UI, no permiso/credencial; ADR-0013 cross-cutting). Si `operators.length === 1` → se fija automático al login (spec FRONT-009).
 - **Interceptor request**: si hay `activeOperatorId`, inyecta header `X-Operator-Id` (Art. VI).
 - **Interceptor response — contrato §8**:
@@ -131,19 +130,19 @@ consume la API del back, no es dueño del modelo.
 ### C. Navigation guard — `router/guard.ts` (`beforeEach`)
 - No autenticado + ruta `requiresAuth` → **redirect a `/login`**.
 - Autenticado pero sin hidratar → hidrata (`/me` → operador → `/me/context`) antes de resolver.
-- Evalúa `meta.permission` → `authStore.can(p)`; `meta.anyPermission` → `authStore.canAny(list)`. Falla con sesión válida → **vista 403** (`Forbidden403.vue`), **no** redirect.
+- Evalúa `meta.permission` → `useAuthStore().can(p)`; `meta.anyPermission` → `useAuthStore().canAny(list)`. Falla con sesión válida → **vista 403** (`Forbidden403.vue`), **no** redirect.
 - **Decide SOLO por `can()`. NUNCA lee el rol.**
 
 ### D. Resolver de landing — `features/auth/landing.ts` (★ ÚNICO lector del rol)
 - `resolveLanding(roles: string[]): RouteLocationRaw` con el mapa **rol→ruta-home** (ADR-0014): `Administrativo→/`, `Recolector→/recolector`, `Operador→/planta`, `Gerencia→/gerencia`, `Generador→/portal`. **`super-admin → /`** (default decidido, spec §9).
 - Se invoca **una sola vez** post-login (tras `/me/context`) para el redirect inicial, y al cambiar de operador si el rol difiere. Multi-rol: primer match del orden declarado (hoy no aplica).
-- **Perímetro físico (blindaje Art. VIII)**: este es el único archivo que importa/lee `authStore.roles`. Se refuerza con un test de perímetro (ver G) que falla si `roles` se referencia fuera de acá.
+- **Perímetro físico (blindaje Art. VIII)**: este es el único archivo que importa/lee `useAuthStore().roles`. Se refuerza con un test de perímetro (ver G) que falla si `roles` se referencia fuera de acá.
 
 ### E. Shell autenticado — `shared/components/AppShell.vue`
 - Muestra el **operador activo** (nombre resuelto desde `operators` por id).
-- **Switch de operador**: visible solo si `operators.length > 1`. Al cambiar → `operatorStore.set(id)` → `authStore.reloadContext()` → si el rol cambió, `resolveLanding` → redirect.
+- **Switch de operador**: visible solo si `operators.length > 1`. Al cambiar → `operatorStore.setActive(id)` → `useAuthStore().reloadContext()` → si el rol cambió, `resolveLanding` → redirect.
 - **Navegación**: lista de destinos, cada uno con su permiso; se **filtra por `can()`** (un destino no permitido no se muestra). Nunca por rol.
-- **Logout**: invalida sesión en el server + `authStore.$reset` → redirect a login.
+- **Logout**: invalida sesión en el server + `useAuthStore().$reset` → redirect a login.
 
 ### F. Las 5 rutas core (placeholders + `meta`)
 | Ruta | `meta` | Vista placeholder |
@@ -161,9 +160,9 @@ Cada vista es un punto de extensión: la feature posterior reemplaza el placehol
 - **Landing**: cada rol → su ruta-home; `super-admin → /`.
 - **Switch de operador**: `reloadContext` recarga permisos, limpia caché del anterior, redirige si el rol difiere.
 - **Composables** `use<Área>Permissions`: `computed` correctos sobre `can()`.
-- **authStore**: hidratación `/me` + `/me/context`; `can`/`canAny`; `clearContext`/`$reset`.
+- **useAuthStore**: hidratación `/me` + `/me/context`; `can`/`canAny`; `clearContext`/`$reset`.
 - **Interceptor**: inyección de `X-Operator-Id`; manejo de 400/401/403.
-- **Test de perímetro (Art. VIII)**: aserción de que `authStore.roles` solo se referencia en `features/auth/landing.ts` (estático: grep/lint sobre `src/`).
+- **Test de perímetro (Art. VIII)**: aserción de que `useAuthStore().roles` solo se referencia en `features/auth/landing.ts` (estático: grep/lint sobre `src/`).
 
 ## Seguimiento de Complejidad (Complexity Tracking)
 
