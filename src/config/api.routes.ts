@@ -17,6 +17,8 @@
  * - POST  /api/v1/reset-password
  * - POST  /api/v1/activate
  * - POST  /api/v1/activate/resend
+ * - GET   /api/v1/me
+ * - GET   /api/v1/me/context
  * - PATCH /api/v1/me/password
  */
 
@@ -31,6 +33,8 @@ export const apiRoutes = {
   resetPassword: `${API_PREFIX}/reset-password`,
   activate: `${API_PREFIX}/activate`,
   activateResend: `${API_PREFIX}/activate/resend`,
+  me: `${API_PREFIX}/me`,
+  meContext: `${API_PREFIX}/me/context`,
   changePassword: `${API_PREFIX}/me/password`,
 } as const
 

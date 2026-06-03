@@ -1,6 +1,7 @@
 import { apiClient } from '@/api'
 import { apiRoutes } from '@/config/api.routes'
 import type { User } from '../types/user'
+import type { MeUser, MeResponse, MeContextResponse } from '../types/me'
 
 /**
  * Capa de service de auth — wrappers HTTP PUROS sobre el cliente Axios.
@@ -40,6 +41,25 @@ export async function login(credentials: Credentials): Promise<User> {
  */
 export async function logout(): Promise<void> {
   await apiClient.post(apiRoutes.logout)
+}
+
+/**
+ * GET /api/v1/me. Identidad + operadores del usuario autenticado (SANA-1, U2).
+ * Doble desempaquetado como login: Axios envuelve en `response.data`, el back
+ * en `{ data: {...} }` → la identidad real está en `response.data.data`.
+ */
+export async function me(): Promise<MeUser> {
+  const response = await apiClient.get<MeResponse>(apiRoutes.me)
+  return response.data.data
+}
+
+/**
+ * GET /api/v1/me/context. Roles + permisos scopeados al operador activo
+ * (SANA-1, U2). Respuesta PLANA (sin envelope `data`) → se devuelve tal cual.
+ */
+export async function meContext(): Promise<MeContextResponse> {
+  const response = await apiClient.get<MeContextResponse>(apiRoutes.meContext)
+  return response.data
 }
 
 /**
