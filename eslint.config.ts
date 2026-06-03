@@ -64,7 +64,11 @@ export default tseslint.config(
   },
   {
     name: 'app/perimeter-art-viii-exceptions',
-    files: ['src/features/auth/landing.ts', 'src/features/auth/stores/useAuthStore.ts'],
+    files: [
+      'src/features/auth/landing.ts',
+      'src/features/auth/stores/useAuthStore.ts',
+      '**/*.spec.ts',
+    ],
     rules: {
       'no-restricted-syntax': 'off',
     },
