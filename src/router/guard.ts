@@ -1,19 +1,46 @@
 import type { RouteLocationNormalized, NavigationGuardReturn } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
+
+// Augmentacion del contrato de meta (D4a): vue-router tipa RouteMeta como
+// indices unknown; declaramos las claves que el guard consume para que
+// can()/canAny() reciban string/string[] sin romper tsc.
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    permission?: string
+    anyPermission?: string[]
+  }
+}
 
 /**
- * Guard de autorizacion por permiso (T021).
- * STUB no-op creado por el RED de T019 para que el spec compile (Path A, F-i).
- * Contrato que el GREEN debe cumplir:
- *   - no autenticado en ruta requiresAuth  -> { name: 'login' }
- *   - autenticado sin meta.permission       -> { name: 'forbidden' }  (ADR-0014: 403, no redirect a login)
- *   - autenticado con can(meta.permission)  -> undefined (pasa)
- *   - meta.anyPermission via canAny(list)
- *   - nunca lee el rol (FRONT-003): decide por can/canAny, no por roles
- *   - sesion valida + !hydrated -> await hydrate() ANTES de resolver (B+)
- * Hoy NO hace nada: por eso el RED falla por logica ausente.
+ * Guard de autorizacion por permiso (T021). Pone en GREEN el RED de T019.
+ * Reglas:
+ *   - (B') ruta requiresAuth + !hydrated -> intenta hidratar (cierra refresh-bounce).
+ *     try/catch: si no hay sesion, me() rechaza y cae al check de abajo (-> login).
+ *   - requiresAuth + no autenticado -> { name: 'login' }
+ *   - login + autenticado -> { name: 'home' } (regla portada del guard inline)
+ *   - meta.permission via can(); meta.anyPermission via canAny(); falla -> { name: 'forbidden' }
+ *   - decide por can/canAny, NUNCA por rol (FRONT-003)
  */
 export async function authGuard(
-  _to: RouteLocationNormalized,
+  to: RouteLocationNormalized,
 ): Promise<NavigationGuardReturn> {
+  const auth = useAuthStore()
+
+  if (to.meta.requiresAuth && !auth.hydrated) {
+    try {
+      await auth.hydrate()
+    } catch {
+      // sin sesion valida: el check de isAuthenticated de abajo redirige a login
+    }
+  }
+
+  if (to.meta.requiresAuth && !auth.isAuthenticated) return { name: 'login' }
+  if (to.name === 'login' && auth.isAuthenticated) return { name: 'home' }
+  if (to.meta.permission && !auth.can(to.meta.permission)) return { name: 'forbidden' }
+  if (to.meta.anyPermission && !auth.canAny(to.meta.anyPermission)) {
+    return { name: 'forbidden' }
+  }
+
   return undefined
 }
