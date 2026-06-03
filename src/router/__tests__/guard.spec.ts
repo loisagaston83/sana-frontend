@@ -28,6 +28,7 @@ const Stub = { template: '<div />' }
  */
 function makeRouter(): Router {
   const routes: RouteRecordRaw[] = [
+    { path: '/', name: 'home', component: Stub, meta: { requiresAuth: true } },
     { path: '/login', name: 'login', component: Stub },
     { path: '/forbidden', name: 'forbidden', component: Stub },
     { path: '/libre', name: 'libre', component: Stub },
@@ -109,5 +110,46 @@ describe('authGuard — autorizacion por permiso (T019)', () => {
     )
     await router.push('/protegida').catch(() => {})
     expect(vi.mocked(authApi.me)).toHaveBeenCalledTimes(1) // stub no hidrata -> 0 -> RED
+  })
+})
+
+/**
+ * (T019 refuerzo) Casos que el RED original no distinguia.
+ *
+ * 1. refresh real: store VACIO (user=null, hydrated=false) + ruta requiresAuth +
+ *    cookie valida (me resuelve). El guard debe INTENTAR hidratar y dejar pasar.
+ *    Falla con la logica (A) `isAuthenticated && !hydrated` (no hidrata -> login);
+ *    pasa con (B') `requiresAuth && !hydrated -> try hydrate`. Blinda el anti-bounce.
+ * 2. login + autenticado -> home: regla portada del guard inline; el RED original
+ *    no la cubria. Un usuario ya hidratado que navega a /login va a home.
+ */
+describe('authGuard — refuerzo refresh + login redirect (T019+)', () => {
+  let router: Router
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    router = makeRouter()
+  })
+
+  it('refresh real: store vacio + requiresAuth + cookie valida => hidrata y pasa', async () => {
+    // store fresco: user=null, hydrated=false (in-memory tras refresh)
+    vi.mocked(authApi.me).mockResolvedValue({ operators: [{ id: 10 }] } as never)
+    vi.mocked(authApi.meContext).mockResolvedValue(
+      { roles: ['admin'], permissions: ['user.view'] } as never,
+    )
+    await router.push('/protegida').catch(() => {})
+    // (B') intenta hidratar pese a store vacio; cookie valida => entra a 'protegida'.
+    // (A) no hidrataria (isAuthenticated=false) => caeria en 'login'. Este assert separa A de B'.
+    expect(vi.mocked(authApi.me)).toHaveBeenCalledTimes(1)
+    expect(router.currentRoute.value.name).toBe('protegida')
+  })
+
+  it('login + autenticado: navegar a /login redirige a home', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never
+    store.hydrated = true
+    await router.push('/login').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('home') // stub deja en 'login' -> RED
   })
 })
