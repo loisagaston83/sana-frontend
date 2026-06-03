@@ -1,252 +1,258 @@
 ---
-
-description: "Task list template for feature implementation"
+description: "Plantilla de lista de tareas para implementación de una feature"
 ---
 
-# Tasks: [FEATURE NAME]
+# Tareas — [FEATURE NAME]  (Tasks)
 
-**Input**: Design documents from `/specs/[###-feature-name]/`
+**Input**: Documentos de diseño desde `.specify/specs/[###-feature-name]/`
 
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+**Prerrequisitos (Prerequisites)**: plan.md (requerido), spec.md (requerido para las historias de usuario), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests (Tests)**: las historias incluyen tareas de test. En SANA los tests son OBLIGATORIOS (constitución Art. IV, TDD no-negociable): se escriben PRIMERO y deben FALLAR antes de implementar (RED → GREEN). NO son opcionales.
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+**Organización (Organization)**: las tareas se agrupan por historia de usuario para permitir implementar y testear cada historia de forma independiente.
 
-## Format: `[ID] [P?] [Story] Description`
+> **Nota.** Esta plantilla la completa el comando `/speckit-tasks`. Los encabezados llevan el
+> nombre en español con el ancla en inglés entre paréntesis: el cuerpo y la lectura son en
+> español (convención SANA, D-METODO-SPECKIT), y el string en inglés se conserva para que el
+> flujo del comando referencie cada sección sin ambigüedad. Idioma de contenido: español
+> rioplatense. NO borrar las anclas en inglés de los encabezados, ni cambiar la semántica de
+> los gates RED/GREEN ni los marcadores `[P]`.
 
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
-- Include exact file paths in descriptions
+## Formato (Format): `[ID] [P?] [Story] Description`
 
-## Path Conventions
+- **[P]**: puede correr en paralelo (archivos distintos, sin dependencias)
+- **[Story]**: a qué historia de usuario pertenece la tarea (e.g. US1, US2, US3)
+- Incluir rutas de archivo exactas en las descripciones
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+## Convenciones de Rutas (Path Conventions)
+
+- **Proyecto único (Single project)**: `src/`, `tests/` en la raíz del repo
+- **App web (Web app)**: `backend/src/`, `frontend/src/`
+- **Mobile**: `api/src/`, `ios/src/` o `android/src/`
+- Las rutas de abajo asumen proyecto único — ajustar según la estructura de plan.md
 
 <!--
   ============================================================================
-  IMPORTANT: The tasks below are SAMPLE TASKS for illustration purposes only.
+  IMPORTANTE: las tareas de abajo son TAREAS DE EJEMPLO, solo ilustrativas.
 
-  The /speckit-tasks command MUST replace these with actual tasks based on:
-  - User stories from spec.md (with their priorities P1, P2, P3...)
-  - Feature requirements from plan.md
-  - Entities from data-model.md
-  - Endpoints from contracts/
+  El comando /speckit-tasks DEBE reemplazarlas con tareas reales basadas en:
+  - Las historias de usuario de spec.md (con sus prioridades P1, P2, P3...)
+  - Los requerimientos de la feature en plan.md
+  - Las entidades de data-model.md
+  - Los endpoints de contracts/
 
-  Tasks MUST be organized by user story so each story can be:
-  - Implemented independently
-  - Tested independently
-  - Delivered as an MVP increment
+  Las tareas DEBEN organizarse por historia de usuario para que cada historia pueda:
+  - Implementarse de forma independiente
+  - Testearse de forma independiente
+  - Entregarse como un incremento de MVP
 
-  DO NOT keep these sample tasks in the generated tasks.md file.
+  NO conservar estas tareas de ejemplo en el tasks.md generado.
   ============================================================================
 -->
 
-## Phase 1: Setup (Shared Infrastructure)
+## Fase 1: Setup — Infraestructura Compartida (Phase 1: Setup — Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Propósito (Purpose)**: inicialización del proyecto y estructura básica
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
-
----
-
-## Phase 2: Foundational (Blocking Prerequisites)
-
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
-
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
-
-Examples of foundational tasks (adjust based on your project):
-
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
-
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+- [ ] T001 Crear la estructura del proyecto según el plan de implementación
+- [ ] T002 Inicializar el proyecto [language] con las dependencias de [framework]
+- [ ] T003 [P] Configurar las herramientas de linting y formateo
 
 ---
 
-## Phase 3: User Story 1 - [Title] (Priority: P1) 🎯 MVP
+## Fase 2: Fundacional — Prerrequisitos Bloqueantes (Phase 2: Foundational — Blocking Prerequisites)
 
-**Goal**: [Brief description of what this story delivers]
+**Propósito (Purpose)**: infraestructura central que DEBE estar completa antes de CUALQUIER historia de usuario
 
-**Independent Test**: [How to verify this story works on its own]
+**⚠️ CRÍTICO (CRITICAL)**: ninguna historia de usuario puede empezar hasta que esta fase esté completa
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+Ejemplos de tareas fundacionales (ajustar según el proyecto):
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+- [ ] T004 Configurar el esquema de base de datos y el framework de migraciones
+- [ ] T005 [P] Implementar el framework de autenticación/autorización
+- [ ] T006 [P] Configurar el ruteo de la API y la estructura de middleware
+- [ ] T007 Crear los modelos/entidades base de los que dependen todas las historias
+- [ ] T008 Configurar el manejo de errores y la infraestructura de logging
+- [ ] T009 Configurar la gestión de configuración por entorno
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
-
-### Implementation for User Story 1
-
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
-
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+**Punto de control (Checkpoint)**: fundación lista — la implementación de historias puede empezar en paralelo
 
 ---
 
-## Phase 4: User Story 2 - [Title] (Priority: P2)
+## Fase 3: Historia de Usuario 1 — [Título] (Phase 3: User Story 1) — Prioridad: P1 🎯 MVP
 
-**Goal**: [Brief description of what this story delivers]
+**Objetivo (Goal)**: [descripción breve de lo que entrega esta historia]
 
-**Independent Test**: [How to verify this story works on its own]
+**Test Independiente (Independent Test)**: [cómo verificar que esta historia funciona por sí sola]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests de la Historia 1 (Tests for User Story 1) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+> **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-### Implementation for User Story 2
+- [ ] T010 [P] [US1] Test de contrato para [endpoint] en tests/contract/test_[name].py
+- [ ] T011 [P] [US1] Test de integración para [user journey] en tests/integration/test_[name].py
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+### Implementación de la Historia 1 (Implementation for User Story 1)
 
-**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
+- [ ] T012 [P] [US1] Crear el modelo [Entity1] en src/models/[entity1].py
+- [ ] T013 [P] [US1] Crear el modelo [Entity2] en src/models/[entity2].py
+- [ ] T014 [US1] Implementar [Service] en src/services/[service].py (depende de T012, T013)
+- [ ] T015 [US1] Implementar [endpoint/feature] en src/[location]/[file].py
+- [ ] T016 [US1] Agregar validación y manejo de errores
+- [ ] T017 [US1] Agregar logging para las operaciones de la historia 1
 
----
-
-## Phase 5: User Story 3 - [Title] (Priority: P3)
-
-**Goal**: [Brief description of what this story delivers]
-
-**Independent Test**: [How to verify this story works on its own]
-
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
-
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
-
-### Implementation for User Story 3
-
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
-
-**Checkpoint**: All user stories should now be independently functional
+**Punto de control (Checkpoint)**: en este punto, la Historia 1 debería estar completamente funcional y testeable de forma independiente
 
 ---
 
-[Add more user story phases as needed, following the same pattern]
+## Fase 4: Historia de Usuario 2 — [Título] (Phase 4: User Story 2) — Prioridad: P2
+
+**Objetivo (Goal)**: [descripción breve de lo que entrega esta historia]
+
+**Test Independiente (Independent Test)**: [cómo verificar que esta historia funciona por sí sola]
+
+### Tests de la Historia 2 (Tests for User Story 2) ⚠️
+
+- [ ] T018 [P] [US2] Test de contrato para [endpoint] en tests/contract/test_[name].py
+- [ ] T019 [P] [US2] Test de integración para [user journey] en tests/integration/test_[name].py
+
+### Implementación de la Historia 2 (Implementation for User Story 2)
+
+- [ ] T020 [P] [US2] Crear el modelo [Entity] en src/models/[entity].py
+- [ ] T021 [US2] Implementar [Service] en src/services/[service].py
+- [ ] T022 [US2] Implementar [endpoint/feature] en src/[location]/[file].py
+- [ ] T023 [US2] Integrar con los componentes de la Historia 1 (si hace falta)
+
+**Punto de control (Checkpoint)**: en este punto, las Historias 1 Y 2 deberían funcionar de forma independiente
 
 ---
 
-## Phase N: Polish & Cross-Cutting Concerns
+## Fase 5: Historia de Usuario 3 — [Título] (Phase 5: User Story 3) — Prioridad: P3
 
-**Purpose**: Improvements that affect multiple user stories
+**Objetivo (Goal)**: [descripción breve de lo que entrega esta historia]
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+**Test Independiente (Independent Test)**: [cómo verificar que esta historia funciona por sí sola]
 
----
+### Tests de la Historia 3 (Tests for User Story 3) ⚠️
 
-## Dependencies & Execution Order
+- [ ] T024 [P] [US3] Test de contrato para [endpoint] en tests/contract/test_[name].py
+- [ ] T025 [P] [US3] Test de integración para [user journey] en tests/integration/test_[name].py
 
-### Phase Dependencies
+### Implementación de la Historia 3 (Implementation for User Story 3)
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion
-  - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 → P2 → P3)
-- **Polish (Final Phase)**: Depends on all desired user stories being complete
+- [ ] T026 [P] [US3] Crear el modelo [Entity] en src/models/[entity].py
+- [ ] T027 [US3] Implementar [Service] en src/services/[service].py
+- [ ] T028 [US3] Implementar [endpoint/feature] en src/[location]/[file].py
 
-### User Story Dependencies
-
-- **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
-- **User Story 2 (P2)**: Can start after Foundational (Phase 2) - May integrate with US1 but should be independently testable
-- **User Story 3 (P3)**: Can start after Foundational (Phase 2) - May integrate with US1/US2 but should be independently testable
-
-### Within Each User Story
-
-- Tests (if included) MUST be written and FAIL before implementation
-- Models before services
-- Services before endpoints
-- Core implementation before integration
-- Story complete before moving to next priority
-
-### Parallel Opportunities
-
-- All Setup tasks marked [P] can run in parallel
-- All Foundational tasks marked [P] can run in parallel (within Phase 2)
-- Once Foundational phase completes, all user stories can start in parallel (if team capacity allows)
-- All tests for a user story marked [P] can run in parallel
-- Models within a story marked [P] can run in parallel
-- Different user stories can be worked on in parallel by different team members
+**Punto de control (Checkpoint)**: todas las historias de usuario deberían estar funcionales de forma independiente
 
 ---
 
-## Parallel Example: User Story 1
+[Agregar más fases de historias según haga falta, siguiendo el mismo patrón]
+
+---
+
+## Fase N: Pulido y Asuntos Transversales (Phase N: Polish & Cross-Cutting Concerns)
+
+**Propósito (Purpose)**: mejoras que afectan a múltiples historias de usuario
+
+- [ ] TXXX [P] Actualización de documentación en docs/
+- [ ] TXXX Limpieza y refactor de código
+- [ ] TXXX Optimización de rendimiento en todas las historias
+- [ ] TXXX [P] Tests unitarios adicionales en tests/unit/
+- [ ] TXXX Endurecimiento de seguridad (security hardening)
+- [ ] TXXX Correr la validación de quickstart.md
+
+---
+
+## Dependencias y Orden de Ejecución (Dependencies & Execution Order)
+
+### Dependencias entre Fases (Phase Dependencies)
+
+- **Setup (Fase 1)**: sin dependencias — puede empezar de inmediato
+- **Fundacional (Fase 2)**: depende de que termine Setup — BLOQUEA todas las historias
+- **Historias de Usuario (Fase 3+)**: todas dependen de que termine la fase Fundacional
+  - Las historias pueden luego avanzar en paralelo (si hay equipo)
+  - O en secuencia, por orden de prioridad (P1 → P2 → P3)
+- **Pulido (fase final)**: depende de que estén completas todas las historias deseadas
+
+### Dependencias entre Historias (User Story Dependencies)
+
+- **Historia 1 (P1)**: puede empezar después de la Fundacional (Fase 2) — sin dependencias de otras historias
+- **Historia 2 (P2)**: puede empezar después de la Fundacional (Fase 2) — puede integrar con US1 pero debe ser testeable de forma independiente
+- **Historia 3 (P3)**: puede empezar después de la Fundacional (Fase 2) — puede integrar con US1/US2 pero debe ser testeable de forma independiente
+
+### Dentro de Cada Historia (Within Each User Story)
+
+- Los tests DEBEN escribirse y FALLAR antes de implementar
+- Modelos antes que servicios
+- Servicios antes que endpoints
+- Implementación central antes que integración
+- Historia completa antes de pasar a la siguiente prioridad
+
+### Oportunidades de Paralelismo (Parallel Opportunities)
+
+- Todas las tareas de Setup marcadas con [P] pueden correr en paralelo
+- Todas las tareas Fundacionales marcadas con [P] pueden correr en paralelo (dentro de la Fase 2)
+- Una vez completa la fase Fundacional, todas las historias pueden empezar en paralelo (si la capacidad del equipo lo permite)
+- Todos los tests de una historia marcados con [P] pueden correr en paralelo
+- Los modelos dentro de una historia marcados con [P] pueden correr en paralelo
+- Distintas historias pueden trabajarse en paralelo por distintos miembros del equipo
+
+---
+
+## Ejemplo de Paralelismo: Historia 1 (Parallel Example: User Story 1)
 
 ```bash
-# Launch all tests for User Story 1 together (if tests requested):
-Task: "Contract test for [endpoint] in tests/contract/test_[name].py"
-Task: "Integration test for [user journey] in tests/integration/test_[name].py"
+# Lanzar todos los tests de la Historia 1 juntos:
+Task: "Test de contrato para [endpoint] en tests/contract/test_[name].py"
+Task: "Test de integración para [user journey] en tests/integration/test_[name].py"
 
-# Launch all models for User Story 1 together:
-Task: "Create [Entity1] model in src/models/[entity1].py"
-Task: "Create [Entity2] model in src/models/[entity2].py"
+# Lanzar todos los modelos de la Historia 1 juntos:
+Task: "Crear el modelo [Entity1] en src/models/[entity1].py"
+Task: "Crear el modelo [Entity2] en src/models/[entity2].py"
 ```
 
 ---
 
-## Implementation Strategy
+## Estrategia de Implementación (Implementation Strategy)
 
-### MVP First (User Story 1 Only)
+### Primero el MVP (MVP First) — solo Historia 1
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL - blocks all stories)
-3. Complete Phase 3: User Story 1
-4. **STOP and VALIDATE**: Test User Story 1 independently
-5. Deploy/demo if ready
+1. Completar Fase 1: Setup
+2. Completar Fase 2: Fundacional (CRÍTICO — bloquea todas las historias)
+3. Completar Fase 3: Historia 1
+4. **PARAR y VALIDAR**: testear la Historia 1 de forma independiente
+5. Deploy/demo si está lista
 
-### Incremental Delivery
+### Entrega Incremental (Incremental Delivery)
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add User Story 1 → Test independently → Deploy/Demo (MVP!)
-3. Add User Story 2 → Test independently → Deploy/Demo
-4. Add User Story 3 → Test independently → Deploy/Demo
-5. Each story adds value without breaking previous stories
+1. Completar Setup + Fundacional → fundación lista
+2. Sumar Historia 1 → testear independiente → Deploy/Demo (¡MVP!)
+3. Sumar Historia 2 → testear independiente → Deploy/Demo
+4. Sumar Historia 3 → testear independiente → Deploy/Demo
+5. Cada historia agrega valor sin romper las anteriores
 
-### Parallel Team Strategy
+### Estrategia de Equipo en Paralelo (Parallel Team Strategy)
 
-With multiple developers:
+Con varios desarrolladores:
 
-1. Team completes Setup + Foundational together
-2. Once Foundational is done:
-   - Developer A: User Story 1
-   - Developer B: User Story 2
-   - Developer C: User Story 3
-3. Stories complete and integrate independently
+1. El equipo completa Setup + Fundacional en conjunto
+2. Una vez terminada la Fundacional:
+   - Dev A: Historia 1
+   - Dev B: Historia 2
+   - Dev C: Historia 3
+3. Las historias se completan e integran de forma independiente
 
 ---
 
-## Notes
+## Notas (Notes)
 
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
-- Verify tests fail before implementing
-- Commit after each task or logical group
-- Stop at any checkpoint to validate story independently
-- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- Tareas [P] = archivos distintos, sin dependencias
+- La etiqueta [Story] mapea la tarea a una historia específica para trazabilidad
+- Cada historia debe poder completarse y testearse de forma independiente
+- Verificar que los tests fallan antes de implementar
+- Commitear después de cada tarea o grupo lógico
+- Parar en cualquier punto de control para validar la historia de forma independiente
+- Evitar: tareas vagas, conflictos en el mismo archivo, dependencias cruzadas entre historias que rompan la independencia
