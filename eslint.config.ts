@@ -48,5 +48,26 @@ export default tseslint.config(
       },
     },
   },
+  {
+    name: 'app/perimeter-art-viii',
+    files: ['**/*.{ts,mts,tsx,vue}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name='roles']",
+          message:
+            'Perimetro Art. VIII: el acceso a `roles` del store solo se permite en features/auth/landing.ts. Ver ADR del perimetro.',
+        },
+      ],
+    },
+  },
+  {
+    name: 'app/perimeter-art-viii-exceptions',
+    files: ['src/features/auth/landing.ts', 'src/features/auth/stores/useAuthStore.ts'],
+    rules: {
+      'no-restricted-syntax': 'off',
+    },
+  },
   vuePrettierConfig,
 )
