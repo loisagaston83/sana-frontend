@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
+import { useOperatorStore } from '@/shared/stores/operatorStore'
 import * as authApi from '../service/authApi'
 import type { User } from '../types/user'
+import type { Operator } from '../types/operator'
+import type { MeContextResponse } from '../types/me'
 
 interface Credentials {
   email: string
@@ -21,6 +24,10 @@ interface Credentials {
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as User | null,
+    operators: [] as Operator[],
+    roles: [] as string[],
+    permissions: [] as string[],
+    hydrated: false,
   }),
   getters: {
     isAuthenticated: (state): boolean => state.user !== null,
@@ -43,8 +50,24 @@ export const useAuthStore = defineStore('auth', {
         this.clear()
       }
     },
-    async fetchMe(): Promise<void> {
-      throw new Error('useAuthStore.fetchMe: not implemented — wire in SANA-1')
+    async hydrate(): Promise<void> {
+      const me = await authApi.me()
+      this.operators = me.operators
+      if (me.operators.length === 1) {
+        const operatorStore = useOperatorStore()
+        operatorStore.setActive(me.operators[0].id) // FRONT-009 auto-fijado, ANTES de /me/context (T014)
+        const context: MeContextResponse = await authApi.meContext()
+        this.roles = context.roles
+        this.permissions = context.permissions
+      }
+      // operators.length !== 1 (0 o 2+): NO fija, NO llama /me/context (reloadContext/T015 lo hará tras selección).
+      this.hydrated = true
+    },
+    can(permission: string): boolean {
+      return this.permissions.includes(permission)
+    },
+    canAny(permissions: string[]): boolean {
+      return permissions.some((p) => this.permissions.includes(p))
     },
     clear(): void {
       this.user = null
