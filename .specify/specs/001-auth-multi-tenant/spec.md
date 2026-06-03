@@ -228,7 +228,7 @@ Esta unidad **NO incluye**:
 ### Antes de implementar
 - Aplicación Vue 3 + TS inicializada con estructura por features (Artículo II) — **ya presente**
 - Auth Sanctum cookie-based operativa (login end-to-end) — **ya presente** (flujos F3a/F3b/F3c cerrados en la rama)
-- `permissionsStore` / store de identidad como fuente de verdad — su forma concreta (cacheo de `/me` y `/me/context`, recarga al cambiar operador) se define en esta unidad (deuda señalada en ADR-0014)
+- `authStore` (store de identidad y permisos) como fuente de verdad — su forma concreta (cacheo de `/me` y `/me/context`, recarga al cambiar operador) se define en esta unidad (deuda señalada en ADR-0014)
 - `operatorStore` con inyección de `X-Operator-Id` vía interceptor — **ya presente** (ADR-0013)
 
 ### Dependencia satisfecha (back)

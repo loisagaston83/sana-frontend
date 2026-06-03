@@ -54,13 +54,13 @@ Compartido en `src/shared/`. Si un componente lo usan más de un feature, va a `
 
 ## IV. Permisos — siempre via composable (no negociable)
 
-El `permissionsStore` es la fuente de verdad. Se hidrata al login con la lista de permisos del backend.
+El `authStore` es la fuente de verdad de identidad y permisos. Se hidrata al login con la identidad y los permisos del backend.
 
 NUNCA evaluar permisos en el template directamente:
 
 ```vue
 <!-- MAL -->
-<button v-if="permissionsStore.has('pickup.create')">Nuevo</button>
+<button v-if="authStore.can('pickup.create')">Nuevo</button>
 
 <!-- BIEN -->
 <button v-if="canCreate">Nuevo</button>
