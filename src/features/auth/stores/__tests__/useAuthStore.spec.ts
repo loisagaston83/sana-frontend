@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useAuthStore } from '../useAuthStore'
+import { useOperatorStore } from '@/shared/stores/operatorStore'
 import * as authApi from '../../service/authApi'
 import type { User } from '../../types/user'
+import type { MeUser, MeContextResponse } from '../../types/me'
 
 /**
  * Tests del store de auth. Se mockea el SERVICE (authApi), no axios:
@@ -14,6 +16,8 @@ vi.mock('../../service/authApi', () => ({
   getCsrfCookie: vi.fn(),
   login: vi.fn(),
   logout: vi.fn(),
+  me: vi.fn(),
+  meContext: vi.fn(),
 }))
 
 const userFixture: User = {
@@ -115,5 +119,126 @@ describe('useAuthStore.logout', () => {
     expect(authApi.logout).toHaveBeenCalledOnce()
     expect(store.user).toBeNull()
     expect(store.isAuthenticated).toBe(false)
+  })
+})
+
+/**
+ * Hidratación post-login (SANA-1, U2). hydrate() orquesta /me → fijar operador
+ * (vía operatorStore) → /me/context, en el orden de ADR-0014. El auto-fijado de
+ * operador único (FRONT-009, T014) vive DENTRO de hydrate. can/canAny (T013) son
+ * la única API de autorización. RED hasta T012/T013/T014: hoy el store solo tiene
+ * el stub fetchMe() que lanza; hydrate/can/canAny/operators/roles/permissions NO existen.
+ */
+const meUnOperador: MeUser = {
+  id: 1,
+  name: 'Ana',
+  email: 'ana@x.com',
+  operators: [{ id: 10, name: 'Op Uno' }],
+}
+const meMultiOperador: MeUser = {
+  id: 1,
+  name: 'Ana',
+  email: 'ana@x.com',
+  operators: [
+    { id: 10, name: 'Op Uno' },
+    { id: 11, name: 'Op Dos' },
+  ],
+}
+const meCeroOperador: MeUser = { id: 1, name: 'Ana', email: 'ana@x.com', operators: [] }
+const contextFixture: MeContextResponse = {
+  roles: ['admin'],
+  permissions: ['user.view', 'user.edit'],
+}
+
+describe('useAuthStore.hydrate (T011)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('happy 1 operador: /me puebla user+operators, auto-fija, /me/context puebla roles+permissions', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await store.hydrate()
+
+    expect(store.user).toMatchObject({ id: 1, name: 'Ana', email: 'ana@x.com' })
+    expect(store.operators).toEqual(meUnOperador.operators)
+    expect(store.roles).toEqual(['admin'])
+    expect(store.permissions).toContain('user.view')
+  })
+
+  it('orden: me se llama antes de setActive antes de meContext (FRONT-009 fija ANTES del contexto)', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await store.hydrate()
+
+    const meOrder = vi.mocked(authApi.me).mock.invocationCallOrder[0]
+    const ctxOrder = vi.mocked(authApi.meContext).mock.invocationCallOrder[0]
+    expect(meOrder).toBeDefined()
+    expect(ctxOrder).toBeDefined()
+    expect(meOrder).toBeLessThan(ctxOrder as number)
+    // auto-fijado FRONT-009: el operador único quedó fijado (antes de /me/context).
+    expect(useOperatorStore().activeId).toBe(10)
+  })
+
+  it('multi-operador: puebla user+operators, activeId null, meContext NO se llama', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meMultiOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await expect(store.hydrate()).resolves.toBeUndefined()
+
+    expect(store.operators).toHaveLength(2)
+    expect(useOperatorStore().activeId).toBeNull()
+    expect(vi.mocked(authApi.meContext)).not.toHaveBeenCalled()
+  })
+
+  it('cero operadores: misma rama que multi (no auto-fija, no contexto, no lanza)', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meCeroOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await expect(store.hydrate()).resolves.toBeUndefined()
+
+    expect(store.operators).toEqual([])
+    expect(useOperatorStore().activeId).toBeNull()
+    expect(vi.mocked(authApi.meContext)).not.toHaveBeenCalled()
+  })
+
+  it('can(p): true si p en permissions, false si no', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await store.hydrate()
+
+    expect(store.can('user.view')).toBe(true)
+    expect(store.can('user.delete')).toBe(false)
+  })
+
+  it('canAny(ps): true si alguno en permissions', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await store.hydrate()
+
+    expect(store.canAny(['user.delete', 'user.view'])).toBe(true)
+    expect(store.canAny(['x.y', 'z.w'])).toBe(false)
+  })
+
+  it('nada persistido (Art. III / FRONT-005): localStorage y sessionStorage sin estado de auth', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+
+    const store = useAuthStore()
+    await store.hydrate()
+
+    expect(localStorage.length).toBe(0)
+    expect(sessionStorage.length).toBe(0)
   })
 })
