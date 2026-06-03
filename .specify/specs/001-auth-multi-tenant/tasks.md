@@ -12,58 +12,59 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 **Organización (Organization)**: las tareas se agrupan por historia de usuario (U2–U7) para permitir implementar y testear cada historia de forma independiente. Las etiquetas `[US2]`–`[US7]` mapean a las historias U2–U7 de spec.md.
 
-> **Nota.** tasks.md generado por `/speckit-tasks` desde plan.md + spec.md. Scope: U2–U7
-> (fundación de front autenticado). **FUERA de scope:** los 11 CRUDs P1 del Administrativo
-> (serie posterior, cuelgan de `/` ya andamiada — spec §7). Anclas EN preservadas; gates
-> RED/GREEN explícitos. Selectores `data-test` (Art. VII).
+> **Nota.** tasks.md generado por `/speckit-tasks` desde plan.md + spec.md y **reconciliado contra el disco real** (barrido SANA-1). Decisiones aplicadas: **D1** carpeta de API `service/` (singular) · **D2** archivo API `authApi.ts` (el `<feature>.api.ts` del Art. II queda como deuda diferida) · **D3** authStore se EXTIENDE in-place en `features/auth/stores/useAuthStore.ts` (Options API, feature-scoped; NO se reubica a `shared/`) · **D4** el contrato lo manda el back (ver tipos en T002). Cada tarea lleva su estado real: **[CREAR]** (no existe), **[EXTENDER]** (ya existe en disco, se amplía), **[DIFERIDO]** (bloqueada por deuda del back). Scope: U2–U7. **FUERA de scope:** los 11 CRUDs P1 del Administrativo (cuelgan de `/` — spec §7). Anclas EN, gates RED/GREEN, incremento único U2–U7 y reconciliación **400** (no 422) preservados. Selectores `data-test` (Art. VII).
 
 ## Formato (Format): `[ID] [P?] [Story] Description`
 
 - **[P]**: puede correr en paralelo (archivos distintos, sin dependencias)
 - **[Story]**: a qué historia de usuario pertenece la tarea (US2–US7)
 - **[RED]**: test que se escribe PRIMERO y debe FALLAR antes de implementar
-- Incluir rutas de archivo exactas en las descripciones
+- **[CREAR] / [EXTENDER] / [DIFERIDO]**: estado contra el disco real
+- Incluir rutas de archivo exactas (REALES del disco) en las descripciones
 
 ## Convenciones de Rutas (Path Conventions)
 
-- App web — frontend (Art. II, estructura por features): código en `src/`, tests colocados por feature en `src/**/__tests__/` (o `*.spec.ts`) y helpers en `tests/helpers/`.
-- Rutas concretas tomadas de plan.md §Project Structure.
+- App web — frontend (Art. II, estructura por features): código en `src/`.
+- **Tests COLOCADOS** junto al código en `src/**/__tests__/` (convención real del repo: `src/config/__tests__/`, `src/features/auth/stores/__tests__/`). **No hay** `tests/` raíz.
+- **Helpers de test compartidos**: `src/shared/test/helpers/` (consistente con la convención `src/shared/` para cross-cutting). Import explícito en cada spec (Vitest sin setup global).
+- Vitest: sin setup global ni `globals` — imports explícitos (`import { describe, it, expect } from 'vitest'`).
+- Rutas concretas tomadas del **disco real** (barrido SANA-1) + plan.md §Project Structure.
 
 ---
 
 ## Fase 1: Setup — Infraestructura Compartida (Phase 1: Setup — Shared Infrastructure)
 
-**Propósito (Purpose)**: andamiaje de carpetas, tipos del contrato y arnés de tests. Sin lógica de negocio.
+**Propósito (Purpose)**: andamiaje de carpetas faltantes, tipos del contrato y arnés de tests. Sin lógica de negocio.
 
-- [ ] T001 Andamiar la estructura por features en `src/`: carpetas `features/{auth,admin,recolector,planta,gerencia,portal}`, `shared/stores/`, `shared/components/`, `router/` + barrels `index.ts`, según plan.md §Project Structure
-- [ ] T002 [P] Definir los tipos del contrato de identidad en `src/features/auth/types/auth.types.ts`: `User {id,name,email}`, `Operator`, `MeResponse {data:{id,name,email,operators[]}}`, `MeContextResponse {roles[],permissions[]}` (spec §8)
-- [ ] T003 [P] Montar helpers de Vitest en `tests/helpers/`: mock de Axios, factory de Pinia testing, util de selección por `data-test` (Art. VII)
+- [ ] T001 [CREAR-parcial] Andamiar los features FALTANTES en `src/features/`: `admin/`, `recolector/`, `planta/`, `gerencia/`, `portal/` (cada uno con `views/` y `hooks/`) + barrels `index.ts` por feature. **YA EXISTEN** (no recrear): `features/auth/` (con `service/`, `stores/`, `types/`, `views/`), `src/shared/stores/`, `src/router/index.ts`. CREAR `src/shared/components/` (no existe). Según plan.md §Project Structure
+- [ ] T002 [P] [EXTENDER] Sumar los tipos de identidad post-login con la forma REAL del back (D4) en `src/features/auth/types/`, SIN tocar el `User` de login. El `User` de login (`{uuid,name,email,status,operators_count}`) queda **INTACTO** (lo consumen los flujos F2a/F3 de login/activación ya cerrados; NO reemplazar). Definir tipos NUEVOS que COEXISTEN (no se fusionan con el `User` de login): `/me` → CON envelope: `MeResponse { data: { id:int, name, email, operators: [{ id:int, name }] } }`; `/me/context` → PLANO: `MeContextResponse { roles: string[], permissions: string[] }` (permiso = `'recurso.accion'`). Extender `operator.ts` (sumar `name` al `Operator`)
+- [ ] T003 [P] [CREAR] Montar helpers de Vitest compartidos en `src/shared/test/helpers/` (NO `tests/` raíz): mock de Axios, factory de Pinia testing, util de selección por `data-test`. Import explícito en cada spec (Vitest sin setup global) (Art. VII)
 
 ---
 
 ## Fase 2: Fundacional — Prerrequisitos Bloqueantes (Phase 2: Foundational — Blocking Prerequisites)
 
-**Propósito (Purpose)**: capa de API, interceptor multi-tenant y perímetro del rol. Infraestructura de la que dependen TODAS las historias.
+**Propósito (Purpose)**: capa de API, interceptor multi-tenant y perímetro del rol. Infraestructura de la que dependen TODAS las historias. **Buena parte YA existe en disco** (login/logout, interceptor con inject+whitelist+401, operatorStore): estas tareas EXTIENDEN, no recrean.
 
 **⚠️ CRÍTICO (CRITICAL)**: ninguna historia (U2–U7) puede empezar hasta que esta fase esté completa
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T004 [P] [RED] Test unitario del servicio de auth en `src/features/auth/services/__tests__/auth.api.spec.ts`: verifica método/ruta correctos para `login`, `logout`, `GET /me`, `GET /me/context` (mock de Axios)
-- [ ] T005 [P] [RED] **(tarea b)** Test unitario del interceptor de Axios en `src/config/__tests__/axios.spec.ts`: (1) inyecta `X-Operator-Id` cuando hay `activeOperatorId`; (2) **NO** inyecta el header en flujos pre-sesión (whitelist Opción B: login, `/me`); (3) ante endpoint operator-scoped sin `X-Operator-Id`, el contrato del back es **400** (`operator_header_missing`) y el interceptor lo maneja defensivamente sin romper la UI; (4) mapea **401**→`clearContext`+redirect login y **403**→`operator_access_denied`
-- [ ] T006 [P] [RED] **(tarea a — mitad RED)** Test Vitest en `src/config/eslint/__tests__/perimeter-rule.spec.ts` que corre la **API Node de ESLint** (`new ESLint().lintText(...)`) sobre un fixture `tests/fixtures/perimeter/roles-leak.ts` —que referencia `authStore.roles` FUERA de `features/auth/landing.ts`— y asevera que la regla de perímetro lo MARCA. El fixture vive en una carpeta **EXCLUIDA del lint general del proyecto** (vía `ignores`), de modo que el RED no contradice T035 (lint del repo verde) ni T033 (barrido de perímetro) — Art. VIII
-- [ ] T007 Implementar el servicio de auth en `src/features/auth/services/auth.api.ts` (`login`, `logout`, `GET /me`, `GET /me/context`) → pone en GREEN T004
-- [ ] T008 **(tarea b — GREEN)** Implementar los interceptores en `src/config/axios.ts`: request inyecta `X-Operator-Id` (Art. VI) con whitelist Opción B (no en pre-sesión); response aplica el contrato §8 (401/403/400) → pone en GREEN T005
-- [ ] T009 **(tarea a — GREEN)** Configurar la regla ESLint de perímetro (`no-restricted-syntax` / `no-restricted-imports`): prohíbe el acceso a `authStore.roles` fuera de `features/auth/landing.ts`. **Confirmar el nombre real del config ESLint (`eslint.config.{ts,js}` vs `.eslintrc`) en el PASO 0 de implement y ajustar el path en consecuencia** (no hardcodear). Granularidad: la regla PERMITE la definición interna de `roles` dentro de `authStore.ts` y su lectura en `landing.ts`; BLOQUEA el **member-access** `authStore.roles` (acceso `.roles` sobre la instancia del store) desde cualquier otro módulo — apunta al acceso externo al miembro, no al identificador `roles` en general. GREEN = el árbol real respeta el perímetro y el lint pasa; **corre en CI** (`bitbucket-pipelines.yml`). El GREEN sobre todo `src/` se re-verifica en Pulido (T033) una vez que existan `landing.ts` (US5) y todos los consumidores por `can()`
-- [ ] T010 [P] `operatorStore` en `src/shared/stores/operatorStore.ts`: `activeOperatorId`, **persiste SOLO el id** (preferencia de UI), fijado automático cuando `operators.length === 1` (FRONT-009; extiende lo ya existente, ADR-0013)
+- [ ] T004 [P] [RED] [CREAR] Test unitario del servicio en `src/features/auth/service/__tests__/authApi.spec.ts` (carpeta `service/` singular, archivo `authApi.ts`): verifica método/ruta correctos para los NUEVOS `me` (`GET /me`) y `meContext` (`GET /me/context`) — `login`/`logout` ya existen y están cubiertos por el mock del store; mock de Axios (patrón del `useAuthStore.spec.ts` existente)
+- [ ] T005 [P] [RED] [CREAR] **(tarea b)** Test unitario del interceptor en `src/api/__tests__/client.spec.ts` (el interceptor vive en `src/api/client.ts`, NO `config/axios.ts`): (1) inyecta `X-Operator-Id` cuando `operatorStore.activeId !== null` — *YA implementado*; (2) **NO** inyecta en la whitelist Opción B (`OPERATOR_WHITELIST`) — *YA implementado*; (3) endpoint operator-scoped sin header → contrato del back **400** (`operator_header_missing`), manejado defensivamente sin romper UI — *A SUMAR*; (4) **401** → `clear()` + redirect login — *YA implementado*; **403** (`operator_access_denied`) — *A SUMAR*. El RED cubre lo que falta (400/403)
+- [ ] T006 [P] [RED] [CREAR] **(tarea a — mitad RED)** Test Vitest que corre la **API Node de ESLint** (`new ESLint().lintText(...)`) sobre un fixture que referencia el miembro `roles` del store de auth FUERA de `features/auth/landing.ts`, y asevera que la regla de perímetro lo MARCA. El fixture vive en carpeta **EXCLUIDA del lint general** (vía `ignores` de `eslint.config.ts`), de modo que el RED no contradice T035 (lint del repo verde) ni T033 (barrido de perímetro). Config ESLint real confirmado en disco: **`eslint.config.ts`** (flat config) — Art. VIII
+- [ ] T007 [EXTENDER] Extender `src/features/auth/service/authApi.ts` (ya tiene login/logout/csrf/forgot/reset/activate/resend; **el shape de `login` NO se toca**): SUMAR `me()` → `GET /me` (desempaqueta `data`, mapea la identidad `id`+`operators[]` de `MeResponse`) y `meContext()` → `GET /me/context` (plano, sin envelope). SUMAR las rutas `me` y `meContext` en `src/config/api.routes.ts` (hoy no están). Tipar contra T002. → pone en GREEN T004
+- [ ] T008 [EXTENDER] **(tarea b — GREEN)** Extender los interceptores de `src/api/client.ts`: request YA inyecta `X-Operator-Id` con whitelist Opción B; response YA maneja **401** (clear + redirect login). SUMAR el contrato §8 faltante: **403** (`operator_access_denied`) → manejo de pérdida de acceso (re-selección/logout); **400** (`operator_header_missing`) → defensivo (log, no romper UI). → pone en GREEN T005
+- [ ] T009 [EXTENDER] **(tarea a — GREEN)** Agregar la regla de perímetro en **`eslint.config.ts`** (flat config, confirmado en disco) con `no-restricted-syntax` / `no-restricted-imports`: prohíbe el **member-access** a `roles` del store de auth fuera de `features/auth/landing.ts`. Granularidad: PERMITE la definición interna de `roles` en `useAuthStore.ts` y su lectura en `landing.ts`; BLOQUEA `<store>.roles` desde cualquier otro módulo. GREEN = el árbol respeta el perímetro y el lint pasa; **corre en CI** (`bitbucket-pipelines.yml`). El GREEN sobre todo `src/` se re-verifica en T033 una vez que exista `landing.ts` (US5)
+- [ ] T010 [P] [EXTENDER] `src/shared/stores/operatorStore.ts` **YA EXISTE** y mayormente satisface: `available`/`activeId`/`active`/`hasMultiple`/`setAvailable`/`setActive`/`switchTo`, persiste SOLO `activeId` (`persist.pick:['activeId']`, ADR-0013). Verificar cobertura de FRONT-009; el auto-fijado de operador único es lógica de hidratación → vive en `useAuthStore.hydrate` (T014), NO acá. Cambio mínimo o nulo
 
-**Punto de control (Checkpoint)**: fundación lista — servicio de API, interceptor multi-tenant y perímetro del rol operativos. Las historias U2–U7 pueden empezar.
+**Punto de control (Checkpoint)**: fundación lista — servicio de API (con `me`/`meContext`), interceptor multi-tenant (con 400/403) y perímetro del rol operativos. Las historias U2–U7 pueden empezar.
 
 ---
 
 ## Fase 3: Historia U2 — Identidad y permisos efectivos por operador tras login (Phase 3: User Story 2) — Prioridad: P1 🎯 MVP
 
-**Objetivo (Goal)**: tras login, la app hidrata identidad (`/me`) y roles/permisos scopeados al operador (`/me/context`) en un store en memoria, en el orden de ADR-0014.
+**Objetivo (Goal)**: tras login, la app hidrata identidad (`/me`) y roles/permisos scopeados al operador (`/me/context`) en `useAuthStore` (en memoria), en el orden de ADR-0014.
 
 **Test Independiente (Independent Test)**: dado un login exitoso, el store expone `user` + `operators` (de `/me`) y `roles` + `permissions` (de `/me/context`) del operador activo; nada en `localStorage`/`sessionStorage`.
 
@@ -71,13 +72,13 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T011 [P] [US2] [RED] Test unitario de hidratación de `authStore` en `src/shared/stores/__tests__/authStore.spec.ts`: `login → /me` puebla `user`+`operators`; fijar operador → `/me/context` puebla `roles`+`permissions`; se respeta el orden; `can`/`canAny` correctos; nada persistido (Art. III)
+- [ ] T011 [P] [US2] [RED] [CREAR] Extender `src/features/auth/stores/__tests__/useAuthStore.spec.ts` (ya testea login/logout) con los casos de hidratación: `hydrate()` → `/me` puebla `user`+`operators`; fijar operador → `/me/context` puebla `roles`+`permissions`; orden respetado; `can`/`canAny` correctos; nada persistido (Art. III). Mock del service `authApi` (patrón existente)
 
 ### Implementación de la Historia U2 (Implementation for User Story 2)
 
-- [ ] T012 [US2] Implementar estado + `hydrate()` de `authStore` en `src/shared/stores/authStore.ts` (EN MEMORIA: `user`, `operators`, `roles`, `permissions`, `hydrated`; orden `/me` → fijar operador → `/me/context`) → pone en GREEN T011
-- [ ] T013 [US2] Implementar `can(p)` / `canAny(ps)` en `src/shared/stores/authStore.ts` (única API de autorización del resto de la app)
-- [ ] T014 [US2] Cablear el auto-fijado de operador único en la hidratación (usa `operatorStore` de T010; FRONT-009) en `src/features/auth/composables/useAuth.ts`
+- [ ] T012 [US2] [EXTENDER] Extender `src/features/auth/stores/useAuthStore.ts` (Options API, feature-scoped, **D3 — NO reubicar a `shared/`**): SUMAR al state `operators`, `roles`, `permissions`, `hydrated` (hoy solo `user`); implementar `hydrate()` **reemplazando el stub `fetchMe()`** ("not implemented — wire in SANA-1"): orden `/me` → fijar operador (vía `operatorStore`) → `/me/context`. → pone en GREEN T011
+- [ ] T013 [US2] [EXTENDER] SUMAR `can(p)` / `canAny(ps)` a `useAuthStore` (sobre `permissions`) — única API de autorización del resto de la app
+- [ ] T014 [US2] [CREAR] Auto-fijado de operador único en la hidratación (FRONT-009): DENTRO de `useAuthStore.hydrate` (acción del store, **D3 — NO crear `composables/useAuth.ts`**), si `operators.length === 1` → `operatorStore.setActive(operators[0].id)` antes de `/me/context`
 
 **Punto de control (Checkpoint)**: U2 funcional y testeable de forma independiente — identidad y permisos disponibles tras login.
 
@@ -93,13 +94,13 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T015 [P] [US3] [RED] Test unitario de `reloadContext` en `src/shared/stores/__tests__/authStore.reload.spec.ts`: re-llama `/me/context` con el nuevo operador, REEMPLAZA `roles`/`permissions`, limpia cachés en memoria del operador anterior; `clearContext` + `$reset` en logout (FRONT-010)
-- [ ] T016 [P] [US3] [RED] Test unitario de rehidratación en refresh en `src/shared/stores/__tests__/authStore.rehydrate.spec.ts`: con cookie válida, el store rehidrata identidad/permisos antes de resolver rutas protegidas
+- [ ] T015 [P] [US3] [RED] [CREAR] Extender `src/features/auth/stores/__tests__/useAuthStore.spec.ts` con `reloadContext`: re-llama `/me/context` con el nuevo operador, REEMPLAZA `roles`/`permissions`, limpia cachés en memoria del operador anterior; `clearContext` + `$reset` en logout (FRONT-010)
+- [ ] T016 [P] [US3] [RED] [CREAR] Extender `useAuthStore.spec.ts` con rehidratación: con cookie válida, `hydrate()` rehidrata identidad/permisos antes de resolver rutas protegidas (idempotente si `hydrated`)
 
 ### Implementación de la Historia U3 (Implementation for User Story 3)
 
-- [ ] T017 [US3] Implementar `reloadContext()` + `clearContext()` + `$reset` en `src/shared/stores/authStore.ts` → pone en GREEN T015
-- [ ] T018 [US3] Implementar el punto de rehidratación (bootstrap/guard dispara `hydrate()` si hay sesión válida y `!hydrated`) en `src/features/auth/composables/useAuth.ts` → pone en GREEN T016
+- [ ] T017 [US3] [EXTENDER] Extender `src/features/auth/stores/useAuthStore.ts`: SUMAR `reloadContext()`; extender el `clear()` existente (hoy solo `user=null`) a `clearContext()` que vacíe `roles`/`permissions`/cachés por operador; `$reset` lo provee Pinia (Options API). → pone en GREEN T015
+- [ ] T018 [US3] [CREAR] Punto de rehidratación en bootstrap/guard (**NO `composables/useAuth.ts`**): en `src/main.ts` (o el `beforeEach` del guard, T021) disparar `useAuthStore.hydrate()` si hay sesión válida y `!hydrated`, antes de resolver rutas protegidas. Reusa la acción `hydrate` (T012). → pone en GREEN T016
 
 **Punto de control (Checkpoint)**: U2 + U3 funcionando — fuente de verdad única, consistente en navegación, refresh y cambio de operador.
 
@@ -115,12 +116,12 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T019 [P] [US4] [RED] Test unitario del guard en `src/router/__tests__/guard.spec.ts`: autenticado sin `meta.permission` → vista 403 (`Forbidden403`); no autenticado → redirect `/login`; `meta.anyPermission` vía `canAny`; **nunca** lee el rol (FRONT-003)
+- [ ] T019 [P] [US4] [RED] [CREAR] Test del guard en `src/router/__tests__/guard.spec.ts`: autenticado sin `meta.permission` → vista 403 (`Forbidden403`); no autenticado → redirect `/login`; `meta.anyPermission` vía `useAuthStore.canAny`; **nunca** lee el rol (FRONT-003)
 
 ### Implementación de la Historia U4 (Implementation for User Story 4)
 
-- [ ] T020 [P] [US4] Implementar `Forbidden403.vue` en `src/shared/components/Forbidden403.vue` (texto user-facing en español rioplatense, Art. VIII)
-- [ ] T021 [US4] Implementar el navigation guard `beforeEach` en `src/router/guard.ts` (auth check, hidratar si hace falta, `meta.permission`/`anyPermission` vía `can`/`canAny`, 403 vs redirect login, NUNCA lee el rol) → pone en GREEN T019
+- [ ] T020 [P] [US4] [CREAR] `Forbidden403.vue` en `src/shared/components/Forbidden403.vue` (crear `shared/components/`; texto user-facing en español rioplatense, Art. VIII)
+- [ ] T021 [US4] [CREAR] Navigation guard `beforeEach` en `src/router/guard.ts` (no existe; `router/index.ts` sí): auth check, hidratar si `!hydrated` (T018), `meta.permission`/`anyPermission` vía `useAuthStore.can`/`canAny`, 403 vs redirect login, NUNCA lee el rol. Registrar el guard en `router/index.ts`. → pone en GREEN T019
 
 **Punto de control (Checkpoint)**: U4 funcional — acceso bloqueado por permiso, aislado del contenido.
 
@@ -136,12 +137,12 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T022 [P] [US5] [RED] Test unitario de `resolveLanding` en `src/features/auth/__tests__/landing.spec.ts`: `Administrativo→/`, `Recolector→/recolector`, `Operador→/planta`, `Gerencia→/gerencia`, `Generador→/portal`, `super-admin→/`; primer match ante multi-rol (FRONT-011/012/013)
+- [ ] T022 [P] [US5] [RED] [CREAR] Test de `resolveLanding` en `src/features/auth/__tests__/landing.spec.ts`: `Administrativo→/`, `Recolector→/recolector`, `Operador→/planta`, `Gerencia→/gerencia`, `Generador→/portal`, `super-admin→/` (decisión cerrada por Gaston); primer match ante multi-rol (FRONT-011/012/013)
 
 ### Implementación de la Historia U5 (Implementation for User Story 5)
 
-- [ ] T023 [US5] Implementar `resolveLanding(roles)` en `src/features/auth/landing.ts` (★ ÚNICO lector de `authStore.roles`; mapa de ADR-0014) → pone en GREEN T022
-- [ ] T024 [US5] Cablear el redirect post-login a `resolveLanding` tras `/me/context` en `src/features/auth/composables/useAuth.ts`
+- [ ] T023 [US5] [CREAR] `resolveLanding(roles)` en `src/features/auth/landing.ts` (★ ÚNICO lector de `useAuthStore().roles`; mapa de ADR-0014). → pone en GREEN T022
+- [ ] T024 [US5] [EXTENDER] Cablear el redirect post-login a `resolveLanding` tras `/me/context`: en el flujo de login existente (`src/features/auth/views/LoginView.vue` o acción del store, **NO `composables/useAuth.ts`**), tras `hydrate()` resolver landing y `router.push`
 
 **Punto de control (Checkpoint)**: U5 funcional — aterrizaje correcto por rol; perímetro del rol en su único lector.
 
@@ -149,23 +150,23 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 ## Fase 7: Historia U6 — Shell con contexto de operador, switch y nav filtrada (Phase 7: User Story 6) — Prioridad: P1
 
-**Objetivo (Goal)**: shell que muestra el operador activo, permite cambiarlo (si >1), filtra la navegación por `can()` y cierra sesión.
+**Objetivo (Goal)**: shell que muestra el operador activo, filtra la navegación por `can()` y cierra sesión. El **switch** de operador queda DIFERIDO (T027, deuda del back).
 
-**Test Independiente (Independent Test)**: mono-operador no ve "Cambiar operador"; multi-operador sí, y al cambiar recarga permisos, re-filtra nav y redirige si el rol difiere; nav solo con destinos permitidos; logout invalida la sesión.
+**Test Independiente (Independent Test)**: shell muestra el operador activo; nav solo con destinos permitidos por `can()`; logout invalida la sesión. (El cambio de operador se valida cuando se levante T027.)
 
 ### Tests de la Historia U6 (Tests for User Story 6) ⚠️
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T025 [P] [US6] [RED] Test de componente de `AppShell` en `src/shared/components/__tests__/AppShell.spec.ts` (selectores `data-test`): muestra operador activo; switch oculto con 1 operador, visible con >1; al cambiar → `reloadContext` + re-filtra nav + redirige si el rol difiere; nav filtrada por `can()`; logout invalida sesión (FRONT-004/007/009/010)
+- [ ] T025 [P] [US6] [RED] [CREAR] Test de componente `AppShell` en `src/shared/components/__tests__/AppShell.spec.ts` (`data-test`): muestra operador activo (`operatorStore.active`); switch oculto con `!hasMultiple`; nav filtrada por `can()`; logout invalida sesión (FRONT-004/007/009). **Los asserts del cambio de operador (visible+acción con `hasMultiple`) quedan DIFERIDOS con T027** (FRONT-010)
 
 ### Implementación de la Historia U6 (Implementation for User Story 6)
 
-- [ ] T026 [US6] Implementar `AppShell.vue` en `src/shared/components/AppShell.vue` (indicador de operador, switch condicional a >1, nav filtrada por `can()`, logout; `data-test`) → pone en GREEN T025
-- [ ] T027 [US6] Implementar la acción de switch de operador: `operatorStore.set(id)` → `authStore.reloadContext()` → `resolveLanding` y redirect si el rol cambió (en `AppShell.vue` / composable de shell)
-- [ ] T028 [US6] Implementar logout en `src/features/auth/composables/useAuth.ts`: invalidación en el server + `authStore.$reset` + redirect login (FRONT-007)
+- [ ] T026 [US6] [CREAR] `AppShell.vue` en `src/shared/components/AppShell.vue` (indicador de operador, nav filtrada por `can()`, logout; `data-test`). El control de switch se renderiza pero su acción → T027 (DIFERIDO). → pone en GREEN T025 (salvo asserts de switch)
+- [ ] T027 [US6] [DIFERIDO — BLOQUEADO por deuda del back] Acción de switch de operador (`operatorStore.setActive` → `useAuthStore.reloadContext` → `resolveLanding` + redirect si el rol cambió). **BLOQUEADA**: `OperatorResource` del back no expone `uuid` y `X-Operator-Id` se resuelve por `uuid`, mientras `/me` devuelve `id` numérico → no hay forma de mapear el operador elegido al header. FUERA del alcance de la demo del 5. **NO borrar**: se retoma cuando el back exponga `uuid` en `OperatorResource`
+- [ ] T028 [US6] [EXTENDER] Logout: `useAuthStore.logout()` YA EXISTE (best-effort: `authApi.logout` + `clear`). Extender para vaciar también `roles`/`permissions`/`operators` (`clearContext`/`$reset`, T017) y cablear el redirect a login en el flujo de UI (**NO `composables/useAuth.ts`**). FRONT-007
 
-**Punto de control (Checkpoint)**: U6 funcional — shell con contexto de operador, switch y navegación filtrada por permiso.
+**Punto de control (Checkpoint)**: U6 funcional (sin switch) — shell con contexto de operador, navegación filtrada por permiso y logout. Switch pendiente de T027.
 
 ---
 
@@ -179,13 +180,13 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 > **NOTA (RED→GREEN): escribir estos tests PRIMERO y verificar que FALLAN antes de implementar.**
 
-- [ ] T029 [P] [US7] [RED] Test de ruteo aislado en `src/router/__tests__/routes.spec.ts`: cada una de las 5 rutas devuelve 403 para un usuario sin su `meta` de permiso (`/`→`user.view`, `/recolector`→`route.view_own`, `/planta`→any[`reception.create`,`reception.reconcile`], `/gerencia`→`dashboard.view`, `/portal`→any[`troquel.view`,`report.view`])
+- [ ] T029 [P] [US7] [RED] [CREAR] Test de ruteo aislado en `src/router/__tests__/routes.spec.ts`: cada una de las 5 rutas devuelve 403 para un usuario sin su `meta` de permiso (`/`→`user.view`, `/recolector`→`route.view_own`, `/planta`→any[`reception.create`,`reception.reconcile`], `/gerencia`→`dashboard.view`, `/portal`→any[`troquel.view`,`report.view`])
 
 ### Implementación de la Historia U7 (Implementation for User Story 7)
 
-- [ ] T030 [P] [US7] Vistas placeholder: `AdminHome.vue`, `RecolectorHome.vue`, `PlantaHome.vue`, `GerenciaHome.vue`, `PortalHome.vue` en `src/features/{admin,recolector,planta,gerencia,portal}/views/`
-- [ ] T031 [US7] Registrar las 5 rutas con su `meta` en `src/router/index.ts` (permission/anyPermission según tabla spec U7) → pone en GREEN T029
-- [ ] T032 [P] [US7] Composables de permisos por área `use<Área>Permissions` en `src/features/*/hooks/` (Art. II/IV obligatorio; al menos `useUserPermissions` para admin con `user.view`)
+- [ ] T030 [P] [US7] [CREAR] Vistas placeholder: `AdminHome.vue`, `RecolectorHome.vue`, `PlantaHome.vue`, `GerenciaHome.vue`, `PortalHome.vue` en `src/features/{admin,recolector,planta,gerencia,portal}/views/` (features creados en T001)
+- [ ] T031 [US7] [EXTENDER] Registrar las 5 rutas core con su `meta` en `src/router/index.ts` (ya existe): permission/anyPermission según tabla spec U7. → pone en GREEN T029
+- [ ] T032 [P] [US7] [CREAR] Composables de permisos por área `use<Área>Permissions` en `src/features/*/hooks/` (Art. II/IV obligatorio; al menos `useUserPermissions` para admin con `user.view`)
 
 **Punto de control (Checkpoint)**: U7 funcional — las 5 rutas existen, gateadas y testeables; cada feature posterior llena su placeholder sin tocar guard ni landing.
 
@@ -195,8 +196,8 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 **Propósito (Purpose)**: cierre transversal de gates y verificación end-to-end.
 
-- [ ] T033 [P] **(tarea a — GREEN total)** Verificar el perímetro Art. VIII sobre todo `src/` (`authStore.roles` solo en `features/auth/landing.ts`) y confirmar que la regla corre en CI (`bitbucket-pipelines.yml`)
-- [ ] T034 [P] Correr la validación manual de `quickstart.md` (los 6 puntos: login/hidratación, landing, guard, shell+switch, `X-Operator-Id` en requests, logout)
+- [ ] T033 [P] **(tarea a — GREEN total)** Verificar el perímetro Art. VIII sobre todo `src/` (el miembro `roles` del store de auth solo se referencia en `features/auth/landing.ts`) y confirmar que la regla de `eslint.config.ts` corre en CI (`bitbucket-pipelines.yml`)
+- [ ] T034 [P] Correr la validación manual de `quickstart.md` (los 6 puntos: login/hidratación, landing, guard, shell, `X-Operator-Id` en requests, logout). **Nota:** el punto de switch de operador queda pendiente de T027
 - [ ] T035 Verificar suite verde: `npm run test:unit` + `npm run type-check` + `npm run lint`
 - [ ] T036 [P] Auditar selectores `data-test` en `AppShell.vue` y `Forbidden403.vue` (Art. VII)
 
@@ -208,17 +209,17 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 - **Setup (Fase 1)**: sin dependencias — puede empezar de inmediato
 - **Fundacional (Fase 2)**: depende de Setup — BLOQUEA todas las historias (servicio de API, interceptor, perímetro)
-- **Historias U2–U7 (Fases 3–8)**: dependen de que termine la Fundacional. Por el orden de hidratación de ADR-0014, la cadena natural es **U2 → U3 → U4 → U5 → U6 → U7** (no son tan independientes como en una feature CRUD: comparten `authStore`)
+- **Historias U2–U7 (Fases 3–8)**: dependen de que termine la Fundacional. Por el orden de hidratación de ADR-0014, la cadena natural es **U2 → U3 → U4 → U5 → U6 → U7** (no son tan independientes como en una feature CRUD: comparten `useAuthStore`)
 - **Pulido (Fase N)**: depende de que estén completas las historias deseadas (en particular T033 requiere U5 + todos los consumidores por `can()`)
 
 ### Dependencias entre Historias (User Story Dependencies)
 
-- **U2 (P1)**: tras Fundacional. Base de identidad/permisos (`authStore.hydrate`, `can/canAny`)
-- **U3 (P1)**: depende de U2 (extiende `authStore` con `reloadContext`/`clearContext`/`$reset` y rehidratación)
+- **U2 (P1)**: tras Fundacional. Base de identidad/permisos (`useAuthStore.hydrate`, `can/canAny`)
+- **U3 (P1)**: depende de U2 (extiende `useAuthStore` con `reloadContext`/`clearContext`/`$reset` y rehidratación)
 - **U4 (P1)**: depende de U2 (el guard consume `can/canAny`)
 - **U5 (P1)**: depende de U2 (lee `roles` para el landing; cierra el perímetro de T009)
-- **U6 (P1)**: depende de U2 + U3 + U5 (switch usa `reloadContext` + `resolveLanding`)
-- **U7 (P1)**: depende de U4 (gating por el guard) y de las vistas placeholder
+- **U6 (P1)**: depende de U2 + U5 (shell/nav/logout); el switch (T027) depende además de U3 pero está DIFERIDO por deuda del back
+- **U7 (P1)**: depende de U4 (gating por el guard) y de las vistas placeholder (T030 sobre features de T001)
 
 ### Dentro de Cada Historia (Within Each User Story)
 
@@ -231,7 +232,7 @@ description: "Lista de tareas — SANA-1 (front) fundación de front autenticado
 
 - Setup: T002 y T003 en paralelo (archivos distintos)
 - Fundacional: los tests RED T004/T005/T006 en paralelo; T010 (`operatorStore`) en paralelo con el servicio/interceptor
-- Dentro de cada historia, el test RED [P] corre en paralelo con los tests RED de otras historias si se staffea en paralelo
+- Dentro de cada historia, el test RED [P] corre en paralelo con los tests RED de otras historias si se staffea en paralelo. **Ojo:** T011/T015/T016 tocan el MISMO archivo (`useAuthStore.spec.ts`) → secuenciar entre sí pese al [P]
 - U7: T030 (vistas placeholder) y T032 (composables) en paralelo entre sí y con T029
 
 ---
@@ -254,35 +255,40 @@ Task: "T032 Composables use<Área>Permissions en src/features/*/hooks/"
 ### Incremento único U2–U7 (Single Increment)
 
 Esta fundación es **un solo incremento**, no una serie de entregables independientes: U2–U7 están
-acopladas por `authStore` (todas P1) y U5 aterriza en rutas que recién existen en U7. No hay un "MVP
-parcial" entregable antes de cerrar el conjunto — el valor (front autenticado, navegable y seguro)
-aparece cuando la cadena completa está verde. Se ejecuta como un único tramo con **checkpoints
-internos por historia** (cada uno valida su historia en aislamiento vía su test RED→GREEN), pero la
-**entrega** es el incremento completo U2–U7:
+acopladas por `useAuthStore` (todas P1) y U5 aterriza en rutas que recién existen en U7. No hay un
+"MVP parcial" entregable antes de cerrar el conjunto — el valor (front autenticado, navegable y
+seguro) aparece cuando la cadena completa está verde. Se ejecuta como un único tramo con
+**checkpoints internos por historia** (cada uno valida su historia en aislamiento vía su test
+RED→GREEN), pero la **entrega** es el incremento completo U2–U7:
 
 1. Fase 1 (Setup) + Fase 2 (Fundacional, CRÍTICA — bloquea todo)
 2. U2 → checkpoint: identidad/permisos hidratados tras login
-3. U3 → checkpoint: consistencia en navegación, refresh y cambio de operador
+3. U3 → checkpoint: consistencia en navegación, refresh y cambio de operador (recarga; el switch de UI es T027, DIFERIDO)
 4. U4 → checkpoint: guard 403/redirect por permiso
 5. U5 → checkpoint: landing por rol (cierra el perímetro Art. VIII de T009)
-6. U6 → checkpoint: shell con operador, switch y nav filtrada
+6. U6 → checkpoint: shell con operador y nav filtrada (sin switch)
 7. U7 → checkpoint: 5 rutas gateadas; habilita la serie de 11 CRUDs P1 (fuera de scope)
 8. Fase N (Pulido) → barrido transversal de gates y verificación end-to-end (quickstart.md)
 
-El paralelismo posible dentro del incremento es acotado por el acoplamiento sobre `authStore`
-(detalle en Oportunidades de Paralelismo): una vez listo `authStore` en U2, U3/U4/U5 pueden solaparse
-parcialmente; U6 espera a U3+U5 y U7 a U4. No se entrega ninguna historia por separado.
+El paralelismo posible dentro del incremento es acotado por el acoplamiento sobre `useAuthStore`
+(detalle en Oportunidades de Paralelismo): una vez listo `useAuthStore` en U2, U3/U4/U5 pueden
+solaparse parcialmente; U6 espera a U5 y U7 a U4. No se entrega ninguna historia por separado.
+**T027 (switch) queda fuera del incremento de la demo del 5** por deuda del back (ver Notas).
 
 ---
 
 ## Notas (Notes)
 
 - Tareas [P] = archivos distintos, sin dependencias
+- Etiquetas de estado contra disco: **[CREAR]** no existe · **[EXTENDER]** ya existe, se amplía · **[DIFERIDO]** bloqueada por deuda del back
 - La etiqueta [USx] mapea la tarea a la historia Ux de spec.md para trazabilidad
-- Cada historia debe poder testearse de forma independiente (aun con el acoplamiento sobre `authStore`)
+- Cada historia debe poder testearse de forma independiente (aun con el acoplamiento sobre `useAuthStore`)
 - Verificar que los tests FALLAN antes de implementar (RED → GREEN; tests OBLIGATORIOS, Art. IV/VII)
 - Commitear después de cada tarea o grupo lógico (gate humano de Gaston antes de cada commit)
-- **Tarea (a)** = perímetro Art. VIII como regla ESLint: T006 (RED, fixture) → T009 (config + GREEN parcial) → T033 (GREEN total en CI)
-- **Tarea (b)** = 400 defensivo del interceptor: T005 (RED) → T008 (GREEN), incluye whitelist Opción B (no inyecta header pre-sesión)
-- FUERA de scope: los 11 CRUDs P1 del Administrativo (serie posterior, cuelgan de `/`); contenido real de Recolector/Planta/Gerencia/Portal; PWA offline (SANA-4)
+- **Tarea (a)** = perímetro Art. VIII como regla ESLint: T006 (RED, fixture) → T009 (`eslint.config.ts` + GREEN parcial) → T033 (GREEN total en CI)
+- **Tarea (b)** = 400 defensivo del interceptor: T005 (RED) → T008 (`src/api/client.ts`, GREEN), sumando 400/403; inject + whitelist Opción B + 401 YA estaban en disco
+- **T027 DIFERIDO/BLOQUEADO**: el switch de operador no entra a la demo del 5 — `OperatorResource` del back no expone `uuid` (X-Operator-Id se resuelve por `uuid`, `/me` devuelve `id` numérico). Se retoma cuando el back cierre esa deuda. La tarea queda en el plan, no se borra
+- Decisiones de disco aplicadas: **D1** `service/` · **D2** `authApi.ts` · **D3** `useAuthStore` in-place (feature-scoped) · **D4** contrato del back (`/me` con envelope `data`/`id`/`operators[]`; `/me/context` plano)
+- **DEUDA del back (informativa, no es tarea)**: el back usa `uuid` para el usuario en `/login` y `id` en `/me` (dos identificadores del mismo user). No se correlacionan en esta unidad; inconsistencia de contrato registrada como deuda del back
+- FUERA de scope: los 11 CRUDs P1 del Administrativo (cuelgan de `/`); contenido real de Recolector/Planta/Gerencia/Portal; PWA offline (SANA-4)
 - Sin `data-model.md` ni `contracts/`: el front es consumidor de la API del back
