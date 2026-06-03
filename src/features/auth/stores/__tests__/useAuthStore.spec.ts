@@ -323,3 +323,45 @@ describe('useAuthStore.reloadContext + limpieza (T015)', () => {
     expect(store.hydrated).toBe(false)
   })
 })
+
+/**
+ * (T016) Rehidratacion idempotente + identidad tras refresh.
+ *
+ * Invariante: con cookie valida y store fresco (user = null), hydrate() debe
+ * poblar el contexto y dejar la sesion como autenticada, SIN repetir el fetch
+ * a /me en una segunda invocacion. Cierra el bounce-a-login en refresh.
+ *
+ * Estado RED esperado (HEAD 8f8e4f3, antes del par T018):
+ *   - idempotencia: hydrate() no tiene early-return -> me() se llama 2 veces (espera 1).
+ *   - identidad: isAuthenticated mira solo user -> false con user = null (espera true).
+ * GREEN (par T018): if (this.hydrated) return en hydrate() + getter user !== null || hydrated.
+ * Opcion 1 intacta: hydrate() NO puebla user (D4: MeUser id-numerico != User uuid).
+ */
+describe('useAuthStore.hydrate rehidratacion (T016)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('idempotente: dos hydrate seguidos llaman a me una sola vez', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+    const store = useAuthStore()
+
+    await store.hydrate()
+    await store.hydrate() // segundo disparo: con guarda !hydrated no debe re-fetchear
+
+    expect(vi.mocked(authApi.me)).toHaveBeenCalledTimes(1) // hoy: 2 -> RED
+  })
+
+  it('identidad: tras hydrate con user nulo, isAuthenticated es true', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(meUnOperador)
+    vi.mocked(authApi.meContext).mockResolvedValue(contextFixture)
+    const store = useAuthStore()
+
+    expect(store.user).toBeNull() // Opcion 1: hydrate no puebla user
+    await store.hydrate()
+
+    expect(store.isAuthenticated).toBe(true) // hoy: getter mira solo user -> false -> RED
+  })
+})
