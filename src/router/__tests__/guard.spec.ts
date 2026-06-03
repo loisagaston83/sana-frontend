@@ -1,0 +1,113 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+import { createRouter, createMemoryHistory, type Router, type RouteRecordRaw } from 'vue-router'
+import { authGuard } from '../guard'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
+import * as authApi from '@/features/auth/service/authApi'
+
+vi.mock('@/features/auth/service/authApi', () => ({
+  getCsrfCookie: vi.fn(), login: vi.fn(), logout: vi.fn(),
+  me: vi.fn(), meContext: vi.fn(),
+}))
+
+// Componentes triviales: el RED observa el DESTINO del guard, no que monten.
+const Stub = { template: '<div />' }
+
+/**
+ * (T019) RED del guard de autorizacion por permiso (Path A, F-i: router de fixture).
+ *
+ * Router de prueba aislado (no el real de router/index.ts) con rutas que declaran
+ * meta.requiresAuth / meta.permission / meta.anyPermission. El guard real (hoy STUB
+ * no-op en guard.ts) se engancha con beforeEach. Estado RED esperado: el stub
+ * devuelve undefined siempre -> ningun caso de autorizacion se cumple -> rojo por
+ * logica ausente (no por build: compila contra el stub).
+ *
+ * Contrato (ADR-0014 + plan.md:131-133):
+ *   no-auth + requiresAuth -> redirect /login ; auth sin permiso -> 403 forbidden (no a login).
+ *   Decide por can/canAny; NUNCA por rol (FRONT-003). B+: !hydrated -> hydrate antes de resolver.
+ */
+function makeRouter(): Router {
+  const routes: RouteRecordRaw[] = [
+    { path: '/login', name: 'login', component: Stub },
+    { path: '/forbidden', name: 'forbidden', component: Stub },
+    { path: '/libre', name: 'libre', component: Stub },
+    { path: '/protegida', name: 'protegida', component: Stub,
+      meta: { requiresAuth: true, permission: 'user.view' } },
+    { path: '/multi', name: 'multi', component: Stub,
+      meta: { requiresAuth: true, anyPermission: ['user.view', 'user.edit'] } },
+  ]
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.beforeEach(authGuard)
+  return router
+}
+
+describe('authGuard — autorizacion por permiso (T019)', () => {
+  let router: Router
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    router = makeRouter()
+  })
+
+  it('no autenticado en ruta requiresAuth: redirige a login', async () => {
+    // store fresco: user=null, hydrated=false -> no autenticado
+    vi.mocked(authApi.me).mockRejectedValue(new Error('401')) // sin sesion
+    await router.push('/protegida').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('login') // stub: queda en 'protegida' -> RED
+  })
+
+  it('autenticado sin el permiso: resuelve a forbidden (no a login)', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never // identidad presente (login previo)
+    store.hydrated = true
+    store.permissions = ['otro.permiso']
+    await router.push('/protegida').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('forbidden') // stub: 'protegida' -> RED
+  })
+
+  it('autenticado con el permiso: deja pasar', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never
+    store.hydrated = true
+    store.permissions = ['user.view']
+    await router.push('/protegida').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('protegida') // stub pasa por azar; ver nota abajo
+  })
+
+  it('anyPermission: pasa si canAny, si no forbidden', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never
+    store.hydrated = true
+    store.permissions = ['user.edit'] // tiene uno de los dos
+    await router.push('/multi').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('multi')
+
+    store.permissions = ['nada'] // ninguno
+    await router.push('/multi').catch(() => {})
+    expect(router.currentRoute.value.name).toBe('forbidden') // stub: 'multi' -> RED
+  })
+
+  it('nunca lee el rol (FRONT-003): con roles vacios pero permiso correcto, pasa', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never
+    store.hydrated = true
+    store.roles = [] // sin roles
+    store.permissions = ['user.view'] // pero con el permiso
+    await router.push('/protegida').catch(() => {})
+    // si el guard mirara rol, bloquearia; como mira can(), pasa:
+    expect(router.currentRoute.value.name).toBe('protegida')
+  })
+
+  it('B+: sesion valida pero !hydrated, el guard dispara hydrate antes de resolver', async () => {
+    const store = useAuthStore()
+    store.user = { id: 'u-1' } as never // hay sesion (login ocurrio) ...
+    store.hydrated = false              // ... pero contexto no hidratado (p. ej. refresh)
+    vi.mocked(authApi.me).mockResolvedValue({ operators: [{ id: 10 }] } as never)
+    vi.mocked(authApi.meContext).mockResolvedValue(
+      { roles: ['admin'], permissions: ['user.view'] } as never,
+    )
+    await router.push('/protegida').catch(() => {})
+    expect(vi.mocked(authApi.me)).toHaveBeenCalledTimes(1) // stub no hidrata -> 0 -> RED
+  })
+})
