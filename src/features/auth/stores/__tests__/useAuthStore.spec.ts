@@ -163,7 +163,8 @@ describe('useAuthStore.hydrate (T011)', () => {
     const store = useAuthStore()
     await store.hydrate()
 
-    expect(store.user).toMatchObject({ id: 1, name: 'Ana', email: 'ana@x.com' })
+    // hydrate NO toca user (lo puebla login; D4: User de login != MeUser, id != uuid).
+    // hydrate suma operators/roles/permissions.
     expect(store.operators).toEqual(meUnOperador.operators)
     expect(store.roles).toEqual(['admin'])
     expect(store.permissions).toContain('user.view')
