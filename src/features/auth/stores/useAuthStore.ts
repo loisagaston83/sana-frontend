@@ -63,6 +63,13 @@ export const useAuthStore = defineStore('auth', {
       // operators.length !== 1 (0 o 2+): NO fija, NO llama /me/context (reloadContext/T015 lo hará tras selección).
       this.hydrated = true
     },
+    async reloadContext(): Promise<void> {
+      this.roles = [] // limpiar el contexto del operador anterior ANTES de la llamada:
+      this.permissions = [] // si /me/context falla, no quedan permisos viejos (anti-fuga entre operadores)
+      const context = await authApi.meContext()
+      this.roles = context.roles
+      this.permissions = context.permissions
+    },
     can(permission: string): boolean {
       return this.permissions.includes(permission)
     },
@@ -71,6 +78,10 @@ export const useAuthStore = defineStore('auth', {
     },
     clear(): void {
       this.user = null
+      this.operators = []
+      this.roles = []
+      this.permissions = []
+      this.hydrated = false
     },
   },
 })
