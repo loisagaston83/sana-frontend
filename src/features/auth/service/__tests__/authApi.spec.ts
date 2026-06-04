@@ -24,7 +24,7 @@ const meFixture: MeResponse = {
     id: 1,
     name: 'Ana Operadora',
     email: 'ana@sana.test',
-    operators: [{ id: 10, name: 'Operador Uno' }],
+    operators: [{ id: 10, uuid: 'op-uuid-10', name: 'Operador Uno' }],
   },
 }
 

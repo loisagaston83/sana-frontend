@@ -19,10 +19,10 @@ import type { Operator } from '@/features/auth/types/operator'
  * declarativa y asertar el round-trip exigiria registrar el plugin en el test.
  */
 
-const unOperador: Operator[] = [{ id: 1, name: 'Operador Uno' }]
+const unOperador: Operator[] = [{ id: 1, uuid: 'op-uuid-1', name: 'Operador Uno' }]
 const variosOperadores: Operator[] = [
-  { id: 1, name: 'Operador Uno' },
-  { id: 2, name: 'Operador Dos' },
+  { id: 1, uuid: 'op-uuid-1', name: 'Operador Uno' },
+  { id: 2, uuid: 'op-uuid-2', name: 'Operador Dos' },
 ]
 
 describe('operatorStore — caracterizacion (T010)', () => {
@@ -53,15 +53,15 @@ describe('operatorStore — caracterizacion (T010)', () => {
   it('setActive(id) + active: resuelve el Operator correcto por activeId', () => {
     const store = useOperatorStore()
     store.setAvailable(variosOperadores)
-    store.setActive(2)
-    expect(store.activeId).toBe(2)
-    expect(store.active).toEqual({ id: 2, name: 'Operador Dos' })
+    store.setActive('op-uuid-2')
+    expect(store.activeId).toBe('op-uuid-2')
+    expect(store.active).toEqual({ id: 2, uuid: 'op-uuid-2', name: 'Operador Dos' })
   })
 
   it('setActive(id inexistente): active undefined, no rompe', () => {
     const store = useOperatorStore()
     store.setAvailable(unOperador)
-    store.setActive(999)
+    store.setActive('op-uuid-999')
     expect(store.active).toBeUndefined()
   })
 
@@ -75,7 +75,7 @@ describe('operatorStore — caracterizacion (T010)', () => {
   it('switchTo(id): deja activeId = id (sin tocar back, TODO pendiente)', async () => {
     const store = useOperatorStore()
     store.setAvailable(variosOperadores)
-    await store.switchTo(1)
-    expect(store.activeId).toBe(1)
+    await store.switchTo('op-uuid-1')
+    expect(store.activeId).toBe('op-uuid-1')
   })
 })

@@ -133,15 +133,15 @@ const meUnOperador: MeUser = {
   id: 1,
   name: 'Ana',
   email: 'ana@x.com',
-  operators: [{ id: 10, name: 'Op Uno' }],
+  operators: [{ id: 10, uuid: 'op-uuid-10', name: 'Op Uno' }],
 }
 const meMultiOperador: MeUser = {
   id: 1,
   name: 'Ana',
   email: 'ana@x.com',
   operators: [
-    { id: 10, name: 'Op Uno' },
-    { id: 11, name: 'Op Dos' },
+    { id: 10, uuid: 'op-uuid-10', name: 'Op Uno' },
+    { id: 11, uuid: 'op-uuid-11', name: 'Op Dos' },
   ],
 }
 const meCeroOperador: MeUser = { id: 1, name: 'Ana', email: 'ana@x.com', operators: [] }
@@ -183,7 +183,7 @@ describe('useAuthStore.hydrate (T011)', () => {
     expect(ctxOrder).toBeDefined()
     expect(meOrder).toBeLessThan(ctxOrder as number)
     // auto-fijado FRONT-009: el operador único quedó fijado (antes de /me/context).
-    expect(useOperatorStore().activeId).toBe(10)
+    expect(useOperatorStore().activeId).toBe('op-uuid-10')
   })
 
   it('multi-operador: puebla user+operators, activeId null, meContext NO se llama', async () => {
@@ -291,7 +291,7 @@ describe('useAuthStore.reloadContext + limpieza (T015)', () => {
   it('clear(): limpieza TOTAL del estado (no solo user) — cierra la fuga del 401', () => {
     const store = useAuthStore()
     store.user = userFixture
-    store.operators = [{ id: 10, name: 'Op Uno' }]
+    store.operators = [{ id: 10, uuid: 'op-uuid-10', name: 'Op Uno' }]
     store.roles = ['admin']
     store.permissions = ['user.view']
     store.hydrated = true
@@ -309,7 +309,7 @@ describe('useAuthStore.reloadContext + limpieza (T015)', () => {
     vi.mocked(authApi.logout).mockResolvedValue(undefined)
     const store = useAuthStore()
     store.user = userFixture
-    store.operators = [{ id: 10, name: 'Op Uno' }]
+    store.operators = [{ id: 10, uuid: 'op-uuid-10', name: 'Op Uno' }]
     store.roles = ['admin']
     store.permissions = ['user.view']
     store.hydrated = true
