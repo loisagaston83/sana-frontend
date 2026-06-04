@@ -55,6 +55,24 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'generator.view', shell: true },
   },
   {
+    path: '/gestion/generadores/nuevo',
+    name: 'gestion-generadores-nuevo',
+    component: () => import('@/features/admin/views/GeneradorFormView.vue'),
+    meta: { requiresAuth: true, permission: 'generator.create', shell: true },
+  },
+  {
+    path: '/gestion/generadores/:uuid',
+    name: 'gestion-generadores-detalle',
+    component: () => import('@/features/admin/views/GeneradorDetalleView.vue'),
+    meta: { requiresAuth: true, permission: 'generator.view', shell: true },
+  },
+  {
+    path: '/gestion/generadores/:uuid/editar',
+    name: 'gestion-generadores-editar',
+    component: () => import('@/features/admin/views/GeneradorFormView.vue'),
+    meta: { requiresAuth: true, permission: 'generator.update', shell: true },
+  },
+  {
     path: '/gestion/vehiculos',
     name: 'gestion-vehiculos',
     component: () => import('@/features/admin/views/VehiculosView.vue'),
