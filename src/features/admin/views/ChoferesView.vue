@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { listDrivers } from '../service/driversApi'
 import type { DriverListItem } from '../types/driver'
 
 defineOptions({ name: 'ChoferesView' })
+
+const router = useRouter()
 
 // Estado local (patron UsuariosView/GeneradoresView/VehiculosView): fetch en
 // onMounted, refs loading/error/items. Sin store ni composable (U-1a read-only). La
@@ -58,7 +61,8 @@ onMounted(async () => {
           v-for="driver in items"
           :key="driver.uuid"
           data-test="chofer-row"
-          class="border-b border-gray-100"
+          class="cursor-pointer border-b border-gray-100 hover:bg-gray-50"
+          @click="router.push(`/gestion/choferes/${driver.uuid}`)"
         >
           <td class="py-2 pr-4 text-gray-900">{{ driver.last_name }}, {{ driver.first_name }}</td>
           <td class="py-2 pr-4 text-gray-600">{{ driver.dni }}</td>

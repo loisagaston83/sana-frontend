@@ -67,6 +67,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'driver.view', shell: true },
   },
   {
+    path: '/gestion/choferes/:uuid',
+    name: 'gestion-choferes-detalle',
+    component: () => import('@/features/admin/views/ChoferDetalleView.vue'),
+    meta: { requiresAuth: true, permission: 'driver.view', shell: true },
+  },
+  {
     path: '/gestion/plantas',
     name: 'gestion-plantas',
     component: () => import('@/features/admin/views/PlantasView.vue'),
