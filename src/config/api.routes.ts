@@ -36,6 +36,7 @@ export const apiRoutes = {
   me: `${API_PREFIX}/me`,
   meContext: `${API_PREFIX}/me/context`,
   changePassword: `${API_PREFIX}/me/password`,
+  users: `${API_PREFIX}/users`,
 } as const
 
 export type ApiRouteKey = keyof typeof apiRoutes
