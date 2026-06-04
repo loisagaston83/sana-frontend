@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/useAuthStore'
 import { getAuthErrorMessage, getAuthErrorCode } from '../errorMessages'
 import { getCsrfCookie, resendActivation } from '../service/authApi'
+import { landingForCurrentUser } from '../landing'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -24,7 +25,10 @@ async function onSubmit() {
   loading.value = true
   try {
     await authStore.login({ email: email.value, password: password.value })
-    router.push('/')
+    // hidratar identidad/permisos ANTES de resolver el landing (necesita roles).
+    // multi-operador (sin operador fijado): hydrate no puebla roles -> /403 hasta T027.
+    await authStore.hydrate()
+    router.push(landingForCurrentUser(authStore))
   } catch (error) {
     errorMsg.value = getAuthErrorMessage(error)
     showResend.value = getAuthErrorCode(error) === 'account_not_activated'
