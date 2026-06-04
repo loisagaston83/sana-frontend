@@ -46,6 +46,19 @@ const NAV = [
 ]
 const navItems = computed(() => NAV.filter((item) => item.show()))
 
+// Seccion Gestion (Administrativo). Flags computados en script via can()/canAny()
+// del store (FRONT-003: autorizacion por permiso, nunca por rol); el template solo
+// lee booleanos. 'flota' agrupa vehiculos+choferes (sub-grupo visual anidado).
+const gestion = computed(() => ({
+  show: auth.canAny(['user.view', 'generator.view', 'vehicle.view', 'driver.view', 'plant.view']),
+  usuarios: auth.can('user.view'),
+  generadores: auth.can('generator.view'),
+  flota: auth.canAny(['vehicle.view', 'driver.view']),
+  vehiculos: auth.can('vehicle.view'),
+  choferes: auth.can('driver.view'),
+  plantas: auth.can('plant.view'),
+}))
+
 async function onLogout() {
   await auth.logout()
   router.push('/login')
@@ -53,53 +66,105 @@ async function onLogout() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <header class="bg-white shadow">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <div class="flex items-center gap-6">
-          <span class="text-xl font-bold text-gray-900">SANA</span>
-          <nav class="flex items-center gap-4">
-            <RouterLink
-              v-for="item in navItems"
-              :key="item.to"
-              :to="item.to"
-              :data-test="item.test"
-              class="text-sm font-medium text-gray-600 hover:text-gray-900"
-            >
-              {{ item.label }}
-            </RouterLink>
-          </nav>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <span
-            v-if="operatorStore.active"
-            data-test="shell-operator"
-            class="text-sm text-gray-700"
-          >
-            {{ operatorStore.active.name }}
-          </span>
-          <button
-            v-if="operatorStore.hasMultiple"
-            type="button"
-            data-test="shell-switch"
-            class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
-          >
-            Cambiar operador
-          </button>
-          <button
-            type="button"
-            data-test="logout-button"
-            class="rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
-            @click="onLogout"
-          >
-            Cerrar sesión
-          </button>
-        </div>
+  <div class="flex min-h-screen bg-gray-100">
+    <aside class="flex w-64 flex-col border-r border-gray-200 bg-white">
+      <div class="px-6 py-4">
+        <span class="text-xl font-bold text-gray-900">SANA</span>
       </div>
-    </header>
 
-    <main class="mx-auto max-w-6xl px-6 py-8">
+      <nav class="flex flex-1 flex-col gap-1 px-3">
+        <RouterLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          :data-test="item.test"
+          class="rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+        >
+          {{ item.label }}
+        </RouterLink>
+
+        <div v-if="gestion.show" data-test="nav-gestion" class="mt-4">
+          <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            Gestión
+          </p>
+          <RouterLink
+            v-if="gestion.usuarios"
+            to="/gestion/usuarios"
+            data-test="nav-usuarios"
+            class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          >
+            Usuarios
+          </RouterLink>
+          <RouterLink
+            v-if="gestion.generadores"
+            to="/gestion/generadores"
+            data-test="nav-generadores"
+            class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          >
+            Generadores
+          </RouterLink>
+
+          <div v-if="gestion.flota" data-test="nav-flota" class="mt-2">
+            <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              Flota
+            </p>
+            <RouterLink
+              v-if="gestion.vehiculos"
+              to="/gestion/vehiculos"
+              data-test="nav-vehiculos"
+              class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            >
+              Vehículos
+            </RouterLink>
+            <RouterLink
+              v-if="gestion.choferes"
+              to="/gestion/choferes"
+              data-test="nav-choferes"
+              class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            >
+              Choferes
+            </RouterLink>
+          </div>
+
+          <RouterLink
+            v-if="gestion.plantas"
+            to="/gestion/plantas"
+            data-test="nav-plantas"
+            class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          >
+            Plantas
+          </RouterLink>
+        </div>
+      </nav>
+
+      <div class="mt-auto flex flex-col gap-2 border-t border-gray-200 px-3 py-4">
+        <span
+          v-if="operatorStore.active"
+          data-test="shell-operator"
+          class="px-3 text-sm text-gray-700"
+        >
+          {{ operatorStore.active.name }}
+        </span>
+        <button
+          v-if="operatorStore.hasMultiple"
+          type="button"
+          data-test="shell-switch"
+          class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
+        >
+          Cambiar operador
+        </button>
+        <button
+          type="button"
+          data-test="logout-button"
+          class="rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          @click="onLogout"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 px-6 py-8">
       <slot />
     </main>
   </div>

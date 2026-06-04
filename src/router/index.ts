@@ -43,6 +43,36 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/gestion/usuarios',
+    name: 'gestion-usuarios',
+    component: () => import('@/features/admin/views/UsuariosView.vue'),
+    meta: { requiresAuth: true, permission: 'user.view', shell: true },
+  },
+  {
+    path: '/gestion/generadores',
+    name: 'gestion-generadores',
+    component: () => import('@/features/admin/views/GeneradoresView.vue'),
+    meta: { requiresAuth: true, permission: 'generator.view', shell: true },
+  },
+  {
+    path: '/gestion/vehiculos',
+    name: 'gestion-vehiculos',
+    component: () => import('@/features/admin/views/VehiculosView.vue'),
+    meta: { requiresAuth: true, permission: 'vehicle.view', shell: true },
+  },
+  {
+    path: '/gestion/choferes',
+    name: 'gestion-choferes',
+    component: () => import('@/features/admin/views/ChoferesView.vue'),
+    meta: { requiresAuth: true, permission: 'driver.view', shell: true },
+  },
+  {
+    path: '/gestion/plantas',
+    name: 'gestion-plantas',
+    component: () => import('@/features/admin/views/PlantasView.vue'),
+    meta: { requiresAuth: true, permission: 'plant.view', shell: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/views/LoginView.vue'),
