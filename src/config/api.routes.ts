@@ -38,6 +38,7 @@ export const apiRoutes = {
   changePassword: `${API_PREFIX}/me/password`,
   users: `${API_PREFIX}/users`,
   generators: `${API_PREFIX}/generators`,
+  vehicles: `${API_PREFIX}/vehicles`,
 } as const
 
 export type ApiRouteKey = keyof typeof apiRoutes
