@@ -56,7 +56,7 @@ export const useAuthStore = defineStore('auth', {
       this.operators = me.operators
       if (me.operators.length === 1) {
         const operatorStore = useOperatorStore()
-        operatorStore.setActive(me.operators[0].id) // FRONT-009 auto-fijado, ANTES de /me/context (T014)
+        operatorStore.setActive(me.operators[0].uuid) // FRONT-009 auto-fijado, ANTES de /me/context (T014)
         const context: MeContextResponse = await authApi.meContext()
         this.roles = context.roles
         this.permissions = context.permissions
