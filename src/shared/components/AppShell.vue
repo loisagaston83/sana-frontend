@@ -59,6 +59,12 @@ const gestion = computed(() => ({
   plantas: auth.can('plant.view'),
 }))
 
+// Sección Planificación (SANA-3, Administrativo). Mismo criterio: visible por permiso.
+const planificacion = computed(() => ({
+  show: auth.canAny(['route.view', 'route_template.view', 'pickup_request.view']),
+  rutas: auth.can('route.view'),
+}))
+
 async function onLogout() {
   await auth.logout()
   router.push('/login')
@@ -133,6 +139,20 @@ async function onLogout() {
             class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           >
             Plantas
+          </RouterLink>
+        </div>
+
+        <div v-if="planificacion.show" data-test="nav-planificacion" class="mt-4">
+          <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            Planificación
+          </p>
+          <RouterLink
+            v-if="planificacion.rutas"
+            to="/planificacion/rutas"
+            data-test="nav-rutas"
+            class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          >
+            Rutas
           </RouterLink>
         </div>
       </nav>

@@ -41,6 +41,10 @@ export const apiRoutes = {
   vehicles: `${API_PREFIX}/vehicles`,
   drivers: `${API_PREFIX}/drivers`,
   plants: `${API_PREFIX}/plants`,
+  sucursales: `${API_PREFIX}/sucursales`,
+  routes: `${API_PREFIX}/routes`,
+  routeTemplates: `${API_PREFIX}/route-templates`,
+  pickupRequests: `${API_PREFIX}/pickup-requests`,
 } as const
 
 export type ApiRouteKey = keyof typeof apiRoutes
