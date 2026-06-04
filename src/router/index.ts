@@ -151,10 +151,22 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'route.view', shell: true },
   },
   {
+    path: '/planificacion/rutas/nueva',
+    name: 'planificacion-rutas-nueva',
+    component: () => import('@/features/logistica/views/RutaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'route.create', shell: true },
+  },
+  {
     path: '/planificacion/rutas/:uuid',
     name: 'planificacion-rutas-detalle',
     component: () => import('@/features/logistica/views/RutaDetalleView.vue'),
     meta: { requiresAuth: true, permission: 'route.view', shell: true },
+  },
+  {
+    path: '/planificacion/rutas/:uuid/editar',
+    name: 'planificacion-rutas-editar',
+    component: () => import('@/features/logistica/views/RutaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'route.update', shell: true },
   },
   {
     path: '/login',

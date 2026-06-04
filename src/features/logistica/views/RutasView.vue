@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { listRoutes } from '../service/routesApi'
 import type { RouteListItem } from '../types/route'
 import { ROUTE_STATUS_BADGE, ROUTE_STATUS_LABELS } from '../routeStatus'
@@ -8,6 +9,7 @@ import { ROUTE_STATUS_BADGE, ROUTE_STATUS_LABELS } from '../routeStatus'
 defineOptions({ name: 'RutasView' })
 
 const router = useRouter()
+const auth = useAuthStore()
 
 // Mismo patrón que PlantasView/etc: fetch en onMounted, refs loading/error/items.
 // La autorización ya está gateada por la ruta (can:route.view) y el sidebar.
@@ -30,6 +32,14 @@ onMounted(async () => {
   <section class="rounded-lg bg-white p-8 shadow" data-test="rutas-home">
     <div class="flex items-center justify-between">
       <h1 class="text-lg font-semibold text-gray-900">Rutas</h1>
+      <RouterLink
+        v-if="auth.can('route.create')"
+        to="/planificacion/rutas/nueva"
+        data-test="ruta-nueva-link"
+        class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+      >
+        Nueva ruta
+      </RouterLink>
     </div>
 
     <p v-if="loading" data-test="rutas-loading" class="mt-4 text-sm text-gray-500">

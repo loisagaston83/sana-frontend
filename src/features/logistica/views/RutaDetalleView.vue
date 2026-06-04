@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { getRoute, publishRoute, closeRoute } from '../service/routesApi'
+import { getRoute, publishRoute, closeRoute, deleteRoute } from '../service/routesApi'
 import type { RouteDetail } from '../types/route'
 import { ROUTE_STATUS_BADGE, ROUTE_STATUS_LABELS } from '../routeStatus'
 
 defineOptions({ name: 'RutaDetalleView' })
 
 const route = useRoute()
+const router = useRouter()
 const auth = useAuthStore()
 const uuid = route.params.uuid as string
 
@@ -22,6 +23,8 @@ const actionError = ref<string | null>(null)
 
 const canPublish = computed(() => item.value?.status === 'draft' && auth.can('route.publish'))
 const canClose = computed(() => item.value?.status === 'completed' && auth.can('route.close'))
+const canEdit = computed(() => item.value?.status === 'draft' && auth.can('route.update'))
+const canDelete = computed(() => item.value?.status === 'draft' && auth.can('route.delete'))
 
 onMounted(async () => {
   try {
@@ -48,6 +51,19 @@ async function runTransition(action: (uuid: string) => Promise<RouteDetail>): Pr
   } catch (e) {
     actionError.value = actionErrorMessage(e)
   } finally {
+    actionPending.value = false
+  }
+}
+
+async function onDelete(): Promise<void> {
+  if (actionPending.value) return
+  actionPending.value = true
+  actionError.value = null
+  try {
+    await deleteRoute(uuid)
+    router.push('/planificacion/rutas')
+  } catch (e) {
+    actionError.value = actionErrorMessage(e)
     actionPending.value = false
   }
 }
@@ -82,6 +98,24 @@ async function runTransition(action: (uuid: string) => Promise<RouteDetail>): Pr
           </span>
         </div>
         <div class="flex gap-2">
+          <RouterLink
+            v-if="canEdit"
+            :to="`/planificacion/rutas/${uuid}/editar`"
+            data-test="ruta-editar"
+            class="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Editar
+          </RouterLink>
+          <button
+            v-if="canDelete"
+            type="button"
+            data-test="ruta-eliminar"
+            :disabled="actionPending"
+            class="rounded border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+            @click="onDelete"
+          >
+            Eliminar
+          </button>
           <button
             v-if="canPublish"
             type="button"

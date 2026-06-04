@@ -71,6 +71,16 @@ export interface RouteStopPayload {
   estimated_duration_min?: number | null
 }
 
+/**
+ * Parada en edición dentro del StopPicker: incluye `alias` para mostrar en la UI.
+ * Al enviar al back se mapea a RouteStopPayload (se descarta `alias`).
+ */
+export interface StopDraft {
+  sucursal_uuid: string
+  alias: string
+  sequence_order: number
+}
+
 /** Payload de alta (POST /routes). status no se envía (nace draft en el back). */
 export interface RouteCreatePayload {
   plant_uuid: string
