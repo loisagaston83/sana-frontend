@@ -169,6 +169,30 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'route.update', shell: true },
   },
   {
+    path: '/planificacion/plantillas',
+    name: 'planificacion-plantillas',
+    component: () => import('@/features/logistica/views/PlantillasView.vue'),
+    meta: { requiresAuth: true, permission: 'route_template.view', shell: true },
+  },
+  {
+    path: '/planificacion/plantillas/nueva',
+    name: 'planificacion-plantillas-nueva',
+    component: () => import('@/features/logistica/views/PlantillaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'route_template.create', shell: true },
+  },
+  {
+    path: '/planificacion/plantillas/:uuid',
+    name: 'planificacion-plantillas-detalle',
+    component: () => import('@/features/logistica/views/PlantillaDetalleView.vue'),
+    meta: { requiresAuth: true, permission: 'route_template.view', shell: true },
+  },
+  {
+    path: '/planificacion/plantillas/:uuid/editar',
+    name: 'planificacion-plantillas-editar',
+    component: () => import('@/features/logistica/views/PlantillaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'route_template.update', shell: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/views/LoginView.vue'),

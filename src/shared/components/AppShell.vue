@@ -63,6 +63,7 @@ const gestion = computed(() => ({
 const planificacion = computed(() => ({
   show: auth.canAny(['route.view', 'route_template.view', 'pickup_request.view']),
   rutas: auth.can('route.view'),
+  plantillas: auth.can('route_template.view'),
 }))
 
 async function onLogout() {
@@ -153,6 +154,14 @@ async function onLogout() {
             class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           >
             Rutas
+          </RouterLink>
+          <RouterLink
+            v-if="planificacion.plantillas"
+            to="/planificacion/plantillas"
+            data-test="nav-plantillas"
+            class="block rounded px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          >
+            Plantillas
           </RouterLink>
         </div>
       </nav>
