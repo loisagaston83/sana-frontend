@@ -4,7 +4,6 @@ import { createRouter, createMemoryHistory, type Router } from 'vue-router'
 import { routes } from '@/router'
 import { authGuard } from '../guard'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import * as authApi from '@/features/auth/service/authApi'
 
 vi.mock('@/features/auth/service/authApi', () => ({
   getCsrfCookie: vi.fn(), login: vi.fn(), logout: vi.fn(),
