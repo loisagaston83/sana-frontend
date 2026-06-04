@@ -193,6 +193,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'route_template.update', shell: true },
   },
   {
+    path: '/planificacion/solicitudes',
+    name: 'planificacion-solicitudes',
+    component: () => import('@/features/logistica/views/SolicitudesView.vue'),
+    meta: { requiresAuth: true, permission: 'pickup_request.view', shell: true },
+  },
+  {
+    path: '/planificacion/solicitudes/nueva',
+    name: 'planificacion-solicitudes-nueva',
+    component: () => import('@/features/logistica/views/SolicitudFormView.vue'),
+    meta: { requiresAuth: true, permission: 'pickup_request.create', shell: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/views/LoginView.vue'),
