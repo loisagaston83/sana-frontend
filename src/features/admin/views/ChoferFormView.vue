@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FormField from '@/shared/components/FormField.vue'
 import { useApiFormErrors } from '@/shared/composables/useApiFormErrors'
@@ -59,6 +59,26 @@ const loading = ref(true)
 const loadError = ref(false)
 const saving = ref(false)
 const generalError = ref(false)
+
+// UX: al elegir la persona en el ALTA, pre-carga nombre/apellido desde users.name
+// (heuristica: primer token = nombre, resto = apellido). Editable -> el admin puede
+// corregir nombres compuestos. No aplica en edicion (la persona es inmutable y los
+// datos del legajo vienen del registro cargado; ademas alli no se carga `users`).
+watch(
+  () => form.user_uuid,
+  (selectedUuid) => {
+    if (isEdit.value || !selectedUuid) {
+      return
+    }
+    const selected = users.value.find((u) => u.uuid === selectedUuid)
+    if (!selected) {
+      return
+    }
+    const parts = selected.name.trim().split(/\s+/)
+    form.first_name = parts[0] ?? ''
+    form.last_name = parts.slice(1).join(' ')
+  },
+)
 
 onMounted(async () => {
   try {
