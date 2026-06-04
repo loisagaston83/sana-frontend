@@ -1,11 +1,21 @@
 /**
- * resolveLanding (T023): unico lector de roles del front (exento del perimetro Art. VIII).
- * STUB creado por el RED de T022 para que el spec compile. Devuelve '' -> RED por asercion.
- * Contrato que el GREEN debe cumplir (orden de tabla, primer match):
- *   super-admin -> / | Administrativo -> / | Recolector -> /recolector |
- *   Operador -> /planta | Gerencia -> /gerencia | Generador -> /portal |
- *   ningun match (vacio o desconocido) -> /403
+ * resolveLanding (T023): mapea los roles del usuario a su path de aterrizaje post-login.
+ * landing.ts es el UNICO lector de roles del front (exento del perimetro Art. VIII);
+ * resolveLanding en si es PURA (recibe roles), testeable sin Pinia (T022).
+ *
+ * Orden de tabla, primer match gana (multi-rol). Sin match -> /403 (fallback).
+ * Strings de rol verbatim del back (RoleSeeder + effectiveRoleNames).
  */
-export function resolveLanding(_roles: string[]): string {
-  return ''
+const LANDING: ReadonlyArray<readonly [string, string]> = [
+  ['super-admin', '/'],
+  ['Administrativo', '/'],
+  ['Recolector', '/recolector'],
+  ['Operador', '/planta'],
+  ['Gerencia', '/gerencia'],
+  ['Generador', '/portal'],
+]
+
+export function resolveLanding(roles: string[]): string {
+  const hit = LANDING.find(([rol]) => roles.includes(rol))
+  return hit ? hit[1] : '/403'
 }
