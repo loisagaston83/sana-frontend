@@ -1,3 +1,5 @@
+import type { useAuthStore } from './stores/useAuthStore'
+
 /**
  * resolveLanding (T023): mapea los roles del usuario a su path de aterrizaje post-login.
  * landing.ts es el UNICO lector de roles del front (exento del perimetro Art. VIII);
@@ -20,13 +22,11 @@ export function resolveLanding(roles: string[]): string {
   return hit ? hit[1] : '/403'
 }
 
-import type { useAuthStore } from './stores/useAuthStore'
-
 /**
  * Envoltorio que lee store.roles (acceso confinado a este archivo, exento del
  * perimetro Art. VIII) y delega en resolveLanding. El caller post-login (T024)
- * lo invoca sin tocar .roles. STUB del RED -> devuelve '' (rojo por asercion).
+ * lo invoca sin tocar .roles directamente.
  */
-export function landingForCurrentUser(_store: ReturnType<typeof useAuthStore>): string {
-  return ''
+export function landingForCurrentUser(store: ReturnType<typeof useAuthStore>): string {
+  return resolveLanding(store.roles)
 }
