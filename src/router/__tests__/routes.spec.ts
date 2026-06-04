@@ -86,3 +86,49 @@ describe('ruteo U7 — 403 por permiso en rutas core (T029)', () => {
     expect(router.currentRoute.value.name).toBe('home')
   })
 })
+
+/**
+ * (cabo D) Ruteo de las 5 rutas /gestion/* del spike de sidebar. El codigo de
+ * produccion ya existe (rutas con meta.permission en router/index.ts), por lo que
+ * estos asserts nacen verdes; el gate por permiso se valida ademas por mutacion
+ * temporal (quitar meta.permission de una ruta -> el caso forbidden rompe).
+ *
+ * Por ruta, dos casos: sin el permiso -> forbidden ; con el permiso -> su name.
+ * Mapa path -> name -> permission (router/index.ts):
+ *   /gestion/usuarios    -> gestion-usuarios    -> user.view
+ *   /gestion/generadores -> gestion-generadores -> generator.view
+ *   /gestion/vehiculos   -> gestion-vehiculos   -> vehicle.view
+ *   /gestion/choferes    -> gestion-choferes    -> driver.view
+ *   /gestion/plantas     -> gestion-plantas     -> plant.view
+ */
+const GESTION: Array<{ path: string; name: string; permission: string }> = [
+  { path: '/gestion/usuarios', name: 'gestion-usuarios', permission: 'user.view' },
+  { path: '/gestion/generadores', name: 'gestion-generadores', permission: 'generator.view' },
+  { path: '/gestion/vehiculos', name: 'gestion-vehiculos', permission: 'vehicle.view' },
+  { path: '/gestion/choferes', name: 'gestion-choferes', permission: 'driver.view' },
+  { path: '/gestion/plantas', name: 'gestion-plantas', permission: 'plant.view' },
+]
+
+describe('ruteo /gestion/* — 403 por permiso (cabo D)', () => {
+  let router: Router
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    router = makeRouter()
+  })
+
+  for (const { path, name, permission } of GESTION) {
+    it(`${path} sin ${permission} -> forbidden`, async () => {
+      seedUser([])
+      await router.push(path).catch(() => {})
+      expect(router.currentRoute.value.name).toBe('forbidden')
+    })
+
+    it(`${path} con ${permission} -> ${name}`, async () => {
+      seedUser([permission])
+      await router.push(path).catch(() => {})
+      expect(router.currentRoute.value.name).toBe(name)
+    })
+  }
+})
