@@ -78,6 +78,8 @@ describe('apiClient response interceptor — tenancy 400/403 (T005)', () => {
       axiosError(400, { message: 'The given data was invalid.', errors: { email: ['requerido'] } }),
     )
 
-    await expect(apiClient.get(apiRoutes.me)).rejects.not.toMatchObject({ kind: 'operator_request' })
+    await expect(apiClient.get(apiRoutes.me)).rejects.not.toMatchObject({
+      kind: 'operator_request',
+    })
   })
 })

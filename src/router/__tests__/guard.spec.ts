@@ -6,8 +6,11 @@ import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import * as authApi from '@/features/auth/service/authApi'
 
 vi.mock('@/features/auth/service/authApi', () => ({
-  getCsrfCookie: vi.fn(), login: vi.fn(), logout: vi.fn(),
-  me: vi.fn(), meContext: vi.fn(),
+  getCsrfCookie: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  me: vi.fn(),
+  meContext: vi.fn(),
 }))
 
 // Componentes triviales: el RED observa el DESTINO del guard, no que monten.
@@ -32,10 +35,18 @@ function makeRouter(): Router {
     { path: '/login', name: 'login', component: Stub },
     { path: '/forbidden', name: 'forbidden', component: Stub },
     { path: '/libre', name: 'libre', component: Stub },
-    { path: '/protegida', name: 'protegida', component: Stub,
-      meta: { requiresAuth: true, permission: 'user.view' } },
-    { path: '/multi', name: 'multi', component: Stub,
-      meta: { requiresAuth: true, anyPermission: ['user.view', 'user.edit'] } },
+    {
+      path: '/protegida',
+      name: 'protegida',
+      component: Stub,
+      meta: { requiresAuth: true, permission: 'user.view' },
+    },
+    {
+      path: '/multi',
+      name: 'multi',
+      component: Stub,
+      meta: { requiresAuth: true, anyPermission: ['user.view', 'user.edit'] },
+    },
   ]
   const router = createRouter({ history: createMemoryHistory(), routes })
   router.beforeEach(authGuard)
@@ -106,11 +117,12 @@ describe('authGuard — autorizacion por permiso (T019)', () => {
   it('B+: sesion valida pero !hydrated, el guard dispara hydrate antes de resolver', async () => {
     const store = useAuthStore()
     store.user = { id: 'u-1' } as never // hay sesion (login ocurrio) ...
-    store.hydrated = false              // ... pero contexto no hidratado (p. ej. refresh)
+    store.hydrated = false // ... pero contexto no hidratado (p. ej. refresh)
     vi.mocked(authApi.me).mockResolvedValue({ operators: [{ id: 10 }] } as never)
-    vi.mocked(authApi.meContext).mockResolvedValue(
-      { roles: ['admin'], permissions: ['user.view'] } as never,
-    )
+    vi.mocked(authApi.meContext).mockResolvedValue({
+      roles: ['admin'],
+      permissions: ['user.view'],
+    } as never)
     await router.push('/protegida').catch(() => {})
     expect(vi.mocked(authApi.me)).toHaveBeenCalledTimes(1) // stub no hidrata -> 0 -> RED
   })
@@ -138,9 +150,10 @@ describe('authGuard — refuerzo refresh + login redirect (T019+)', () => {
   it('refresh real: store vacio + requiresAuth + cookie valida => hidrata y pasa', async () => {
     // store fresco: user=null, hydrated=false (in-memory tras refresh)
     vi.mocked(authApi.me).mockResolvedValue({ operators: [{ id: 10 }] } as never)
-    vi.mocked(authApi.meContext).mockResolvedValue(
-      { roles: ['admin'], permissions: ['user.view'] } as never,
-    )
+    vi.mocked(authApi.meContext).mockResolvedValue({
+      roles: ['admin'],
+      permissions: ['user.view'],
+    } as never)
     await router.push('/protegida').catch(() => {})
     // (B') intenta hidratar pese a store vacio; cookie valida => entra a 'protegida'.
     // (A) no hidrataria (isAuthenticated=false) => caeria en 'login'. Este assert separa A de B'.

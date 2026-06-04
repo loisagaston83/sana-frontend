@@ -42,8 +42,10 @@ async function onSubmit() {
       <h1 class="mb-6 text-center text-2xl font-bold text-gray-900">SANA</h1>
 
       <template v-if="!validLink">
-        <p data-test="activate-invalid-link"
-           class="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          data-test="activate-invalid-link"
+          class="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           El enlace de activación es inválido o está incompleto.
         </p>
         <p class="text-center text-sm">
@@ -54,8 +56,10 @@ async function onSubmit() {
       </template>
 
       <template v-else-if="done">
-        <p data-test="activate-done"
-           class="mb-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p
+          data-test="activate-done"
+          class="mb-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+        >
           Tu cuenta fue activada. Ya podés iniciar sesión con tu nueva contraseña.
         </p>
         <p class="text-center text-sm">
@@ -66,9 +70,7 @@ async function onSubmit() {
       </template>
 
       <template v-else>
-        <p class="mb-4 text-sm text-gray-600">
-          Definí una contraseña para activar tu cuenta.
-        </p>
+        <p class="mb-4 text-sm text-gray-600">Definí una contraseña para activar tu cuenta.</p>
 
         <p
           v-if="errorMsg"
@@ -80,7 +82,9 @@ async function onSubmit() {
 
         <form class="space-y-4" @submit.prevent="onSubmit">
           <div>
-            <label for="password" class="mb-1 block text-sm font-medium text-gray-700">Contraseña</label>
+            <label for="password" class="mb-1 block text-sm font-medium text-gray-700"
+              >Contraseña</label
+            >
             <input
               id="password"
               v-model="password"
@@ -94,7 +98,9 @@ async function onSubmit() {
           </div>
 
           <div>
-            <label for="password_confirmation" class="mb-1 block text-sm font-medium text-gray-700">Repetir contraseña</label>
+            <label for="password_confirmation" class="mb-1 block text-sm font-medium text-gray-700"
+              >Repetir contraseña</label
+            >
             <input
               id="password_confirmation"
               v-model="passwordConfirmation"

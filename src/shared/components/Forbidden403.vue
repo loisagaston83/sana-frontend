@@ -19,10 +19,7 @@ async function onLogout() {
 </script>
 
 <template>
-  <div
-    class="flex min-h-screen items-center justify-center bg-gray-100"
-    data-test="forbidden-403"
-  >
+  <div class="flex min-h-screen items-center justify-center bg-gray-100" data-test="forbidden-403">
     <section class="rounded-lg bg-white p-8 text-center shadow">
       <p class="text-5xl font-bold text-gray-900">403</p>
       <h1 class="mt-2 text-lg font-semibold text-gray-900">

@@ -71,8 +71,8 @@ async function onResend() {
           type="button"
           :disabled="resendLoading"
           data-test="login-resend"
-          @click="onResend"
           class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          @click="onResend"
         >
           {{ resendLoading ? 'Reenviando...' : 'Reenviar email de activación' }}
         </button>

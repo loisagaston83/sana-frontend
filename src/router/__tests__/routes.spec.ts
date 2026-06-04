@@ -6,8 +6,11 @@ import { authGuard } from '../guard'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 
 vi.mock('@/features/auth/service/authApi', () => ({
-  getCsrfCookie: vi.fn(), login: vi.fn(), logout: vi.fn(),
-  me: vi.fn(), meContext: vi.fn(),
+  getCsrfCookie: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  me: vi.fn(),
+  meContext: vi.fn(),
 }))
 
 /**

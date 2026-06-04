@@ -23,9 +23,7 @@ declare module 'vue-router' {
  *   - meta.permission via can(); meta.anyPermission via canAny(); falla -> { name: 'forbidden' }
  *   - decide por can/canAny, NUNCA por rol (FRONT-003)
  */
-export async function authGuard(
-  to: RouteLocationNormalized,
-): Promise<NavigationGuardReturn> {
+export async function authGuard(to: RouteLocationNormalized): Promise<NavigationGuardReturn> {
   const auth = useAuthStore()
 
   if (to.meta.requiresAuth && !auth.hydrated) {
