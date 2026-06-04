@@ -27,3 +27,55 @@ export interface VehicleListItem {
   max_capacity_kg: string
   status: VehicleStatus
 }
+
+/** Estados de residuo que un vehiculo puede transportar (allowed_states). */
+export type AllowedState = 'solid' | 'liquid' | 'both'
+
+/**
+ * Detalle de vehiculo (GET/POST/PUT). Matchea VehicleDetailResource del back: todos
+ * los campos + capacidades (allowed_states) + documentacion regulatoria + timestamps.
+ * Fechas date-only ('YYYY-MM-DD'); timestamps ISO 8601. max_capacity_kg es string
+ * decimal en la respuesta.
+ */
+export interface VehicleDetail {
+  uuid: string
+  plate: string
+  brand: string
+  model: string
+  year: number
+  vehicle_type: VehicleType
+  max_capacity_kg: string
+  allowed_states: AllowedState[] | null
+  caa_number: string | null
+  caa_expires_at: string | null
+  insurance_expires_at: string | null
+  vtv_expires_at: string | null
+  status: VehicleStatus
+  notes: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+/**
+ * Payload de ALTA (POST /api/v1/vehicles). SIN status (nace 'active' en el back).
+ * max_capacity_kg y year viajan como number.
+ */
+export interface VehicleCreatePayload {
+  plate: string
+  brand: string
+  model: string
+  year: number
+  vehicle_type: VehicleType
+  max_capacity_kg: number
+  allowed_states?: AllowedState[]
+  caa_number?: string | null
+  caa_expires_at?: string | null
+  insurance_expires_at?: string | null
+  vtv_expires_at?: string | null
+  notes?: string | null
+}
+
+/** Payload de EDICION (PUT /api/v1/vehicles/{uuid}). Parcial; status SI editable. */
+export type VehicleUpdatePayload = Partial<VehicleCreatePayload> & {
+  status?: VehicleStatus
+}

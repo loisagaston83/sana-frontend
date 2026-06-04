@@ -79,6 +79,24 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'vehicle.view', shell: true },
   },
   {
+    path: '/gestion/vehiculos/nuevo',
+    name: 'gestion-vehiculos-nuevo',
+    component: () => import('@/features/admin/views/VehiculoFormView.vue'),
+    meta: { requiresAuth: true, permission: 'vehicle.create', shell: true },
+  },
+  {
+    path: '/gestion/vehiculos/:uuid',
+    name: 'gestion-vehiculos-detalle',
+    component: () => import('@/features/admin/views/VehiculoDetalleView.vue'),
+    meta: { requiresAuth: true, permission: 'vehicle.view', shell: true },
+  },
+  {
+    path: '/gestion/vehiculos/:uuid/editar',
+    name: 'gestion-vehiculos-editar',
+    component: () => import('@/features/admin/views/VehiculoFormView.vue'),
+    meta: { requiresAuth: true, permission: 'vehicle.update', shell: true },
+  },
+  {
     path: '/gestion/choferes',
     name: 'gestion-choferes',
     component: () => import('@/features/admin/views/ChoferesView.vue'),

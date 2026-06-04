@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { listVehicles } from '../service/vehiclesApi'
 import type { VehicleListItem } from '../types/vehicle'
 
 defineOptions({ name: 'VehiculosView' })
+
+const router = useRouter()
+const auth = useAuthStore()
 
 // Estado local (patron UsuariosView/GeneradoresView): la vista hace el fetch en
 // onMounted y maneja loading/error/items con refs. Sin store ni composable (U-1a
@@ -26,7 +31,17 @@ onMounted(async () => {
 
 <template>
   <section class="rounded-lg bg-white p-8 shadow" data-test="vehiculos-home">
-    <h1 class="text-lg font-semibold text-gray-900">Vehiculos</h1>
+    <div class="flex items-center justify-between">
+      <h1 class="text-lg font-semibold text-gray-900">Vehiculos</h1>
+      <RouterLink
+        v-if="auth.can('vehicle.create')"
+        to="/gestion/vehiculos/nuevo"
+        data-test="vehiculo-nuevo-link"
+        class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+      >
+        Nuevo vehiculo
+      </RouterLink>
+    </div>
 
     <p v-if="loading" data-test="vehiculos-loading" class="mt-4 text-sm text-gray-500">
       Cargando vehiculos...
@@ -62,7 +77,8 @@ onMounted(async () => {
           v-for="vehicle in items"
           :key="vehicle.uuid"
           data-test="vehiculo-row"
-          class="border-b border-gray-100"
+          class="cursor-pointer border-b border-gray-100 hover:bg-gray-50"
+          @click="router.push(`/gestion/vehiculos/${vehicle.uuid}`)"
         >
           <td class="py-2 pr-4 text-gray-900">{{ vehicle.plate }}</td>
           <td class="py-2 pr-4 text-gray-600">{{ vehicle.vehicle_type }}</td>
