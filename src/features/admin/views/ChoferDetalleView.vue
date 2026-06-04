@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { getDriver } from '../service/driversApi'
 import type { DriverDetail } from '../types/driver'
 
 defineOptions({ name: 'ChoferDetalleView' })
+
+const auth = useAuthStore()
 
 // Detalle read-only de un chofer (U-1a Fase 2). Fetch en onMounted por uuid de la
 // ruta. 404 (uuid inexistente o de otro operador) cae en el estado de error. El
@@ -31,13 +34,23 @@ onMounted(async () => {
   <section class="rounded-lg bg-white p-8 shadow" data-test="chofer-detalle-home">
     <div class="flex items-center justify-between">
       <h1 class="text-lg font-semibold text-gray-900">Detalle del chofer</h1>
-      <RouterLink
-        to="/gestion/choferes"
-        class="text-sm text-gray-600 underline hover:text-gray-900"
-        data-test="chofer-detalle-volver"
-      >
-        Volver al listado
-      </RouterLink>
+      <div class="flex items-center gap-4">
+        <RouterLink
+          v-if="driver && auth.can('driver.update')"
+          :to="`/gestion/choferes/${driver.uuid}/editar`"
+          data-test="chofer-editar-link"
+          class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+        >
+          Editar
+        </RouterLink>
+        <RouterLink
+          to="/gestion/choferes"
+          class="text-sm text-gray-600 underline hover:text-gray-900"
+          data-test="chofer-detalle-volver"
+        >
+          Volver al listado
+        </RouterLink>
+      </div>
     </div>
 
     <p v-if="loading" data-test="chofer-detalle-loading" class="mt-4 text-sm text-gray-500">

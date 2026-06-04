@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { listDrivers } from '../service/driversApi'
 import type { DriverListItem } from '../types/driver'
 
 defineOptions({ name: 'ChoferesView' })
 
 const router = useRouter()
+const auth = useAuthStore()
 
 // Estado local (patron UsuariosView/GeneradoresView/VehiculosView): fetch en
 // onMounted, refs loading/error/items. Sin store ni composable (U-1a read-only). La
@@ -28,7 +30,17 @@ onMounted(async () => {
 
 <template>
   <section class="rounded-lg bg-white p-8 shadow" data-test="choferes-home">
-    <h1 class="text-lg font-semibold text-gray-900">Choferes</h1>
+    <div class="flex items-center justify-between">
+      <h1 class="text-lg font-semibold text-gray-900">Choferes</h1>
+      <RouterLink
+        v-if="auth.can('driver.create')"
+        to="/gestion/choferes/nuevo"
+        data-test="chofer-nuevo-link"
+        class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+      >
+        Nuevo chofer
+      </RouterLink>
+    </div>
 
     <p v-if="loading" data-test="choferes-loading" class="mt-4 text-sm text-gray-500">
       Cargando choferes...

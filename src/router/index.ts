@@ -67,10 +67,22 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'driver.view', shell: true },
   },
   {
+    path: '/gestion/choferes/nuevo',
+    name: 'gestion-choferes-nuevo',
+    component: () => import('@/features/admin/views/ChoferFormView.vue'),
+    meta: { requiresAuth: true, permission: 'driver.create', shell: true },
+  },
+  {
     path: '/gestion/choferes/:uuid',
     name: 'gestion-choferes-detalle',
     component: () => import('@/features/admin/views/ChoferDetalleView.vue'),
     meta: { requiresAuth: true, permission: 'driver.view', shell: true },
+  },
+  {
+    path: '/gestion/choferes/:uuid/editar',
+    name: 'gestion-choferes-editar',
+    component: () => import('@/features/admin/views/ChoferFormView.vue'),
+    meta: { requiresAuth: true, permission: 'driver.update', shell: true },
   },
   {
     path: '/gestion/plantas',
