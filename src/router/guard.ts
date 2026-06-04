@@ -9,6 +9,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     permission?: string
     anyPermission?: string[]
+    shell?: boolean // (U6) ruta autenticada que se renderiza dentro de AppShell
   }
 }
 

@@ -8,13 +8,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'home',
     component: () => import('@/features/admin/views/AdminHome.vue'),
-    meta: { requiresAuth: true, permission: 'user.view' },
+    meta: { requiresAuth: true, permission: 'user.view', shell: true },
   },
   {
     path: '/recolector',
     name: 'recolector',
     component: () => import('@/features/recolector/views/RecolectorHome.vue'),
-    meta: { requiresAuth: true, permission: 'route.view_own' },
+    meta: { requiresAuth: true, permission: 'route.view_own', shell: true },
   },
   {
     path: '/planta',
@@ -23,13 +23,14 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       anyPermission: ['reception.create', 'reception.reconcile'],
+      shell: true,
     },
   },
   {
     path: '/gerencia',
     name: 'gerencia',
     component: () => import('@/features/gerencia/views/GerenciaHome.vue'),
-    meta: { requiresAuth: true, permission: 'dashboard.view' },
+    meta: { requiresAuth: true, permission: 'dashboard.view', shell: true },
   },
   {
     path: '/portal',
@@ -38,6 +39,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       anyPermission: ['troquel.view', 'report.view'],
+      shell: true,
     },
   },
   {
