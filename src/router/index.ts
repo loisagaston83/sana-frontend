@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
 import { authGuard } from './guard'
 
 // routes exportado para test de ruteo aislado (T029): el spec arma un router de
@@ -8,8 +7,38 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: HomeView,
-    meta: { requiresAuth: true },
+    component: () => import('@/features/admin/views/AdminHome.vue'),
+    meta: { requiresAuth: true, permission: 'user.view' },
+  },
+  {
+    path: '/recolector',
+    name: 'recolector',
+    component: () => import('@/features/recolector/views/RecolectorHome.vue'),
+    meta: { requiresAuth: true, permission: 'route.view_own' },
+  },
+  {
+    path: '/planta',
+    name: 'planta',
+    component: () => import('@/features/planta/views/PlantaHome.vue'),
+    meta: {
+      requiresAuth: true,
+      anyPermission: ['reception.create', 'reception.reconcile'],
+    },
+  },
+  {
+    path: '/gerencia',
+    name: 'gerencia',
+    component: () => import('@/features/gerencia/views/GerenciaHome.vue'),
+    meta: { requiresAuth: true, permission: 'dashboard.view' },
+  },
+  {
+    path: '/portal',
+    name: 'portal',
+    component: () => import('@/features/portal/views/PortalHome.vue'),
+    meta: {
+      requiresAuth: true,
+      anyPermission: ['troquel.view', 'report.view'],
+    },
   },
   {
     path: '/login',
