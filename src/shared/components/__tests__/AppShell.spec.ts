@@ -89,3 +89,93 @@ describe('AppShell — shell autenticado (T025)', () => {
     expect(push).toHaveBeenCalledWith('/login')
   })
 })
+
+/**
+ * (cabo D) Cobertura de la seccion Gestion (Administrativo) del spike de sidebar.
+ * El codigo de produccion ya existe (gestion = computed en AppShell.vue), por lo
+ * que estos tests nacen verdes; cada gate clave se valida ademas por mutacion
+ * temporal de produccion (mutar -> rojo -> revertir), no commiteada.
+ *
+ * Gates (FRONT-003, autorizacion por permiso nunca por rol):
+ *   nav-gestion   = canAny(['user.view','generator.view','vehicle.view','driver.view','plant.view'])
+ *   nav-usuarios  = can('user.view')      | nav-generadores = can('generator.view')
+ *   nav-flota     = canAny(['vehicle.view','driver.view'])  (sub-grupo visual anidado)
+ *   nav-vehiculos = can('vehicle.view')   | nav-choferes    = can('driver.view')
+ *   nav-plantas   = can('plant.view')
+ */
+describe('AppShell — seccion Gestion (cabo D)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  function seedShell(permissions: string[]) {
+    const auth = useAuthStore()
+    auth.permissions = permissions
+    const op = useOperatorStore()
+    op.setAvailable(unOperador)
+    op.setActive('op-uuid-1')
+    return mountShell()
+  }
+
+  it('sin ningun permiso de gestion: no renderiza la seccion ni sus items', () => {
+    const wrapper = seedShell(['route.view_own'])
+    expect(wrapper.find('[data-test="nav-gestion"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-usuarios"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-generadores"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-flota"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-vehiculos"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-choferes"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-plantas"]').exists()).toBe(false)
+  })
+
+  it('con los 5 permisos: renderiza la seccion completa', () => {
+    const wrapper = seedShell([
+      'user.view',
+      'generator.view',
+      'vehicle.view',
+      'driver.view',
+      'plant.view',
+    ])
+    expect(wrapper.find('[data-test="nav-gestion"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-usuarios"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-generadores"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-flota"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-vehiculos"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-choferes"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-plantas"]').exists()).toBe(true)
+  })
+
+  it('solo user.view: seccion + usuarios, sin flota ni el resto', () => {
+    const wrapper = seedShell(['user.view'])
+    expect(wrapper.find('[data-test="nav-gestion"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-usuarios"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-generadores"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-flota"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-vehiculos"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-choferes"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-plantas"]').exists()).toBe(false)
+  })
+
+  it('solo vehicle.view: seccion + flota + vehiculos, sin choferes', () => {
+    const wrapper = seedShell(['vehicle.view'])
+    expect(wrapper.find('[data-test="nav-gestion"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-flota"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-vehiculos"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-choferes"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-usuarios"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-generadores"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-plantas"]').exists()).toBe(false)
+  })
+
+  it('solo driver.view: seccion + flota + choferes, sin vehiculos', () => {
+    const wrapper = seedShell(['driver.view'])
+    expect(wrapper.find('[data-test="nav-gestion"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-flota"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-choferes"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nav-vehiculos"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-usuarios"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-generadores"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="nav-plantas"]').exists()).toBe(false)
+  })
+})
