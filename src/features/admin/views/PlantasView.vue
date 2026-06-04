@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { listPlants } from '../service/plantsApi'
 import type { PlantListItem } from '../types/plant'
 
 defineOptions({ name: 'PlantasView' })
+
+const router = useRouter()
+const auth = useAuthStore()
 
 // Estado local (patron UsuariosView/GeneradoresView/VehiculosView/ChoferesView):
 // fetch en onMounted, refs loading/error/items. Sin store ni composable (U-1a
@@ -25,7 +30,17 @@ onMounted(async () => {
 
 <template>
   <section class="rounded-lg bg-white p-8 shadow" data-test="plantas-home">
-    <h1 class="text-lg font-semibold text-gray-900">Plantas</h1>
+    <div class="flex items-center justify-between">
+      <h1 class="text-lg font-semibold text-gray-900">Plantas</h1>
+      <RouterLink
+        v-if="auth.can('plant.create')"
+        to="/gestion/plantas/nuevo"
+        data-test="planta-nuevo-link"
+        class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+      >
+        Nueva planta
+      </RouterLink>
+    </div>
 
     <p v-if="loading" data-test="plantas-loading" class="mt-4 text-sm text-gray-500">
       Cargando plantas...
@@ -57,7 +72,8 @@ onMounted(async () => {
           v-for="plant in items"
           :key="plant.uuid"
           data-test="planta-row"
-          class="border-b border-gray-100"
+          class="cursor-pointer border-b border-gray-100 hover:bg-gray-50"
+          @click="router.push(`/gestion/plantas/${plant.uuid}`)"
         >
           <td class="py-2 pr-4 text-gray-900">{{ plant.name }}</td>
           <td class="py-2 pr-4 text-gray-600">{{ plant.address_city }}</td>

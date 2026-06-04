@@ -127,6 +127,24 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'plant.view', shell: true },
   },
   {
+    path: '/gestion/plantas/nuevo',
+    name: 'gestion-plantas-nuevo',
+    component: () => import('@/features/admin/views/PlantaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'plant.create', shell: true },
+  },
+  {
+    path: '/gestion/plantas/:uuid',
+    name: 'gestion-plantas-detalle',
+    component: () => import('@/features/admin/views/PlantaDetalleView.vue'),
+    meta: { requiresAuth: true, permission: 'plant.view', shell: true },
+  },
+  {
+    path: '/gestion/plantas/:uuid/editar',
+    name: 'gestion-plantas-editar',
+    component: () => import('@/features/admin/views/PlantaFormView.vue'),
+    meta: { requiresAuth: true, permission: 'plant.update', shell: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/views/LoginView.vue'),
