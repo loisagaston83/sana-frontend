@@ -19,3 +19,14 @@ export function resolveLanding(roles: string[]): string {
   const hit = LANDING.find(([rol]) => roles.includes(rol))
   return hit ? hit[1] : '/403'
 }
+
+import type { useAuthStore } from './stores/useAuthStore'
+
+/**
+ * Envoltorio que lee store.roles (acceso confinado a este archivo, exento del
+ * perimetro Art. VIII) y delega en resolveLanding. El caller post-login (T024)
+ * lo invoca sin tocar .roles. STUB del RED -> devuelve '' (rojo por asercion).
+ */
+export function landingForCurrentUser(_store: ReturnType<typeof useAuthStore>): string {
+  return ''
+}

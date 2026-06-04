@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { resolveLanding } from '../landing'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+import { resolveLanding, landingForCurrentUser } from '../landing'
+import { useAuthStore } from '../stores/useAuthStore'
 
 /**
  * (T022) RED de resolveLanding: mapea roles -> path de aterrizaje post-login.
@@ -47,5 +49,28 @@ describe('resolveLanding — aterrizaje por rol (T022)', () => {
 
   it('fallback: rol desconocido -> /403', () => {
     expect(resolveLanding(['RolInexistente'])).toBe('/403')
+  })
+})
+
+/**
+ * (T024-wrapper) landingForCurrentUser: lee store.roles y delega en resolveLanding.
+ * Verifica que lee del store correcto y delega; no reproduce los 10 casos de
+ * resolveLanding (ya cubiertos). Stub devuelve '' -> RED por asercion.
+ */
+describe('landingForCurrentUser — lee store.roles y delega (T024)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('store con rol Operador -> /planta', () => {
+    const store = useAuthStore()
+    store.roles = ['Operador']
+    expect(landingForCurrentUser(store)).toBe('/planta')
+  })
+
+  it('store con roles vacios -> /403 (delega el fallback)', () => {
+    const store = useAuthStore()
+    store.roles = []
+    expect(landingForCurrentUser(store)).toBe('/403')
   })
 })
