@@ -55,11 +55,14 @@ export const useAuthStore = defineStore('auth', {
       const me = await authApi.me()
       this.operators = me.operators
       if (me.operators.length === 1) {
-        const operatorStore = useOperatorStore()
-        operatorStore.setActive(me.operators[0].uuid) // FRONT-009 auto-fijado, ANTES de /me/context (T014)
-        const context: MeContextResponse = await authApi.meContext()
-        this.roles = context.roles
-        this.permissions = context.permissions
+        const only = me.operators[0]
+        if (only) {
+          const operatorStore = useOperatorStore()
+          operatorStore.setActive(only.uuid) // FRONT-009 auto-fijado, ANTES de /me/context (T014)
+          const context: MeContextResponse = await authApi.meContext()
+          this.roles = context.roles
+          this.permissions = context.permissions
+        }
       }
       // operators.length !== 1 (0 o 2+): NO fija, NO llama /me/context (reloadContext/T015 lo hará tras selección).
       this.hydrated = true

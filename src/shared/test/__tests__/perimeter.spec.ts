@@ -43,6 +43,7 @@ const FIXTURE_CONFIG_PROBE = `const unusedVariable = 1
 async function lint(code: string, filePath: string) {
   const eslint = new ESLint()
   const [result] = await eslint.lintText(code, { filePath })
+  if (!result) throw new Error('lintText returned no result')
   return result.messages
 }
 
