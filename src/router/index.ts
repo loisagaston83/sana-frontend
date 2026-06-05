@@ -18,6 +18,13 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, permission: 'route.view_own' },
   },
   {
+    path: '/recolector/parada/:stopUuid',
+    name: 'recolector-parada',
+    component: () => import('@/features/recolector/views/ParadaView.vue'),
+    // Captura del retiro: requiere pickup.complete (el back valida igual).
+    meta: { requiresAuth: true, permission: 'pickup.complete' },
+  },
+  {
     path: '/planta',
     name: 'planta',
     component: () => import('@/features/planta/views/PlantaHome.vue'),

@@ -36,6 +36,7 @@ export const apiRoutes = {
   me: `${API_PREFIX}/me`,
   meContext: `${API_PREFIX}/me/context`,
   meRouteToday: `${API_PREFIX}/me/route-today`,
+  pickups: `${API_PREFIX}/pickups`,
   changePassword: `${API_PREFIX}/me/password`,
   users: `${API_PREFIX}/users`,
   generators: `${API_PREFIX}/generators`,
