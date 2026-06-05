@@ -13,8 +13,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/recolector',
     name: 'recolector',
-    component: () => import('@/features/recolector/views/RecolectorHome.vue'),
-    meta: { requiresAuth: true, permission: 'route.view_own', shell: true },
+    component: () => import('@/features/recolector/views/RutaDelDiaView.vue'),
+    // SIN shell: el Recolector usa su propio layout mobile-first (ADR-0026), no el AppShell.
+    meta: { requiresAuth: true, permission: 'route.view_own' },
   },
   {
     path: '/planta',
