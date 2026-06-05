@@ -26,6 +26,8 @@ Este archivo es el **contexto raíz** para trabajar con IA en este repo. Se carg
 | `sweetalert2`            | Alertas y confirmaciones                    |
 | `vue-multiselect`        | Selects avanzados                           |
 | `@vuepic/vue-datepicker` | Date picker                                 |
+| `vite-plugin-pwa`        | PWA del Recolector (SW + manifest, ADR-0006) |
+| `dexie`                  | IndexedDB: cola offline + cache (ADR-0006)  |
 
 Heredado del estilo Matrice. Sumar paquetes solo cuando se justifique en un ADR (`docs/01-disenar/adr/`).
 

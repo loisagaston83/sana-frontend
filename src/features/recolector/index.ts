@@ -13,3 +13,10 @@ export { useRecolectorPermissions } from './hooks/useRecolectorPermissions'
 export { clientUuid } from './clientUuid'
 export type * from './types/ruta'
 export type * from './types/pickup'
+
+// Capa offline (ADR-0006): base local + cola de pickups + cache de la ruta. La lógica
+// de sincronización y la UI de estados/banner las consume US3.
+export { db } from './offline/db'
+export type { PendingPickup, PendingStatus, PendingPhoto, CachedRoute } from './offline/db'
+export * from './offline/pickupQueue'
+export * from './offline/routeCache'
