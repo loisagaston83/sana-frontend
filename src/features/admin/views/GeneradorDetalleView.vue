@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { getGenerator } from '../service/generatorsApi'
 import type { GeneratorDetail } from '../types/generator'
+import SucursalesManager from '../components/SucursalesManager.vue'
 
 defineOptions({ name: 'GeneradorDetalleView' })
 
@@ -119,5 +120,7 @@ onMounted(async () => {
         <dd class="text-sm text-gray-900">{{ generator.notes ?? '—' }}</dd>
       </div>
     </dl>
+
+    <SucursalesManager v-if="generator" :generator-uuid="generator.uuid" />
   </section>
 </template>
