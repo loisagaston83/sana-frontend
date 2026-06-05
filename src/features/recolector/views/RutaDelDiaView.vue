@@ -1,19 +1,40 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import RecolectorLayout from '../components/RecolectorLayout.vue'
 import { useTurnoStore } from '../stores/useTurnoStore'
 
 /**
- * F1 — Ruta del día del Recolector (SANA-4, US1). Descarga la ruta publicada del día y
- * la muestra en el celular, con paradas en orden enlazadas a la pantalla de captura
- * (US2). Distingue "no tenés rutas hoy" (404) de "la descarga inicial requiere conexión"
- * (sin red). Los datos viven en el turnoStore para compartirse con la vista de parada.
+ * F1 — Ruta del día del Recolector (SANA-4, US1 + US3). Descarga la ruta publicada del
+ * día (o la sirve desde cache si no hay señal) y la muestra con paradas en orden,
+ * enlazadas a la captura (F2). Cada parada refleja su estado de sincronización
+ * (sincronizada / pendiente / conflicto) y hay un banner si quedan capturas sin
+ * sincronizar hace +24h (FR-012). Los datos viven en el turnoStore.
  */
 defineOptions({ name: 'RutaDelDiaView' })
 
 const turno = useTurnoStore()
 
 onMounted(() => turno.load())
+
+/** Paradas con su presentación de estado (calculado desde la cola de sync). */
+const stopRows = computed(() =>
+  turno.stops.map((stop) => {
+    const status = turno.stopStatus(stop.uuid)
+    const badge =
+      status === 'synced'
+        ? { icon: '✓', cls: 'bg-emerald-600 text-white', label: 'Sincronizada' }
+        : status === 'conflict'
+          ? { icon: '!', cls: 'bg-red-500 text-white', label: 'Conflicto' }
+          : status
+            ? { icon: '⏳', cls: 'bg-amber-400 text-amber-900', label: 'Pendiente' }
+            : {
+                icon: String(stop.sequence_order),
+                cls: 'bg-emerald-100 text-emerald-700',
+                label: '',
+              }
+    return { stop, badge }
+  }),
+)
 </script>
 
 <template>
@@ -47,6 +68,37 @@ onMounted(() => turno.load())
     </div>
 
     <div v-else-if="turno.routeToday" data-test="ruta-ready">
+      <!-- Banner: capturas sin sincronizar hace +24h (FR-012) -->
+      <div
+        v-if="turno.hasStaleUnsynced"
+        data-test="ruta-stale-banner"
+        class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        Tenés recolecciones sin sincronizar hace más de 24 h. Buscá señal para subirlas.
+      </div>
+
+      <!-- Resumen de pendientes + sincronizar a mano -->
+      <div
+        v-if="turno.pendingCount > 0"
+        data-test="ruta-pending-summary"
+        class="mb-3 flex items-center justify-between rounded-lg bg-white px-4 py-2 text-sm shadow-sm"
+      >
+        <span class="text-gray-600">{{ turno.pendingCount }} sin sincronizar</span>
+        <button
+          type="button"
+          :disabled="turno.syncing"
+          data-test="ruta-sync"
+          class="font-medium text-emerald-700 disabled:opacity-60"
+          @click="turno.sync()"
+        >
+          {{ turno.syncing ? 'Sincronizando…' : 'Sincronizar ahora' }}
+        </button>
+      </div>
+
+      <p v-if="turno.fromCache" class="mb-3 text-xs text-gray-400" data-test="ruta-from-cache">
+        Mostrando la ruta guardada (sin conexión).
+      </p>
+
       <!-- Encabezado del turno -->
       <section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
         <p class="text-xs uppercase tracking-wide text-gray-400">Turno</p>
@@ -75,7 +127,7 @@ onMounted(() => turno.load())
 
       <!-- Paradas en orden (cada una enlaza a su captura) -->
       <ol class="space-y-3">
-        <li v-for="stop in turno.stops" :key="stop.uuid">
+        <li v-for="{ stop, badge } in stopRows" :key="stop.uuid">
           <RouterLink
             :to="`/recolector/parada/${stop.uuid}`"
             data-test="ruta-stop"
@@ -84,13 +136,9 @@ onMounted(() => turno.load())
             <div class="flex items-start gap-3">
               <span
                 class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-                :class="
-                  turno.isCompleted(stop.uuid)
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-emerald-100 text-emerald-700'
-                "
+                :class="badge.cls"
               >
-                {{ turno.isCompleted(stop.uuid) ? '✓' : stop.sequence_order }}
+                {{ badge.icon }}
               </span>
               <div class="min-w-0 flex-1">
                 <p class="font-semibold text-gray-900">{{ stop.sucursal?.alias ?? 'Sucursal' }}</p>
@@ -113,11 +161,8 @@ onMounted(() => turno.load())
                 </div>
               </div>
 
-              <span
-                v-if="turno.isCompleted(stop.uuid)"
-                class="shrink-0 text-xs font-medium text-emerald-600"
-              >
-                Completada
+              <span v-if="badge.label" class="shrink-0 text-xs font-medium text-gray-500">
+                {{ badge.label }}
               </span>
             </div>
           </RouterLink>

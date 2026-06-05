@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isAxiosError } from 'axios'
 import RecolectorLayout from '../components/RecolectorLayout.vue'
 import SignaturePad from '../components/SignaturePad.vue'
 import { useTurnoStore } from '../stores/useTurnoStore'
 import { useGeolocation, type GeoPoint } from '../hooks/useGeolocation'
-import { createPickup, uploadPickupAttachment } from '../service/recolectorApi'
 import { clientUuid } from '../clientUuid'
-import type { PickupItemDraft, PickupResponse } from '../types/pickup'
+import type { PickupItemDraft } from '../types/pickup'
+import type { PendingStatus } from '../offline/db'
 
 /**
  * F2 — Captura de la recolección en una parada (SANA-4, US2). Marca llegada (GPS), elige
@@ -41,7 +40,34 @@ const photoFile = ref<File | null>(null)
 const photoPreview = ref<string | null>(null)
 const signatureData = ref<string | null>(null)
 const submitError = ref('')
-const result = ref<PickupResponse | null>(null)
+const resultStatus = ref<PendingStatus | null>(null)
+
+/** Mensaje de confirmación según el resultado de la captura (sincronizada/pendiente/conflicto). */
+const doneView = computed(() => {
+  switch (resultStatus.value) {
+    case 'synced':
+      return {
+        icon: '✓',
+        cls: 'bg-emerald-100 text-emerald-700',
+        title: 'Recolección registrada',
+        text: 'El troquel se está emitiendo. Su código aparecerá cuando termine el procesamiento.',
+      }
+    case 'conflict':
+      return {
+        icon: '!',
+        cls: 'bg-red-100 text-red-700',
+        title: 'Guardada con un conflicto',
+        text: 'La recolección quedó marcada para revisión con administración.',
+      }
+    default:
+      return {
+        icon: '⏳',
+        cls: 'bg-amber-100 text-amber-700',
+        title: 'Recolección guardada',
+        text: 'Se sincronizará automáticamente cuando vuelva la señal.',
+      }
+  }
+})
 
 onMounted(async () => {
   await turno.load()
@@ -83,17 +109,6 @@ function validate(): string | null {
   return null
 }
 
-function errorMessage(e: unknown): string {
-  if (isAxiosError(e)) {
-    if (!e.response) return 'Sin conexión. Reintentá cuando tengas señal.'
-    const code = (e.response.data as { code?: string } | undefined)?.code
-    if (code === 'pickup.tag_used') return 'Esa etiqueta ya fue utilizada.'
-    if (code === 'pickup.caa_expired') return 'CAA vencido: no se puede registrar el retiro.'
-    if (code === 'pickup.immutable') return 'Esta recolección ya estaba registrada.'
-  }
-  return 'No se pudo registrar la recolección. Intentá de nuevo.'
-}
-
 async function completar(): Promise<void> {
   submitError.value = ''
   const error = validate()
@@ -103,51 +118,41 @@ async function completar(): Promise<void> {
   }
 
   phase.value = 'submitting'
-  try {
-    const completed = await getPosition()
-    const payload = {
-      uuid: clientUuid(),
-      route_uuid: turno.routeToday!.route.uuid,
-      sucursal_uuid: stop.value!.sucursal!.uuid,
-      responsible_uuid: responsibleUuid.value,
-      arrived_at: arrival.value!.at,
-      arrived_lat: arrival.value!.lat,
-      arrived_lng: arrival.value!.lng,
-      completed_at: new Date().toISOString(),
-      completed_lat: completed.lat,
-      completed_lng: completed.lng,
-      signature_data: signatureData.value!,
-      tag_code: tagCode.value,
-      items: items.value
-        .filter(
-          (it) =>
-            it.residue_type_uuid && Number(it.bag_count) > 0 && Number(it.declared_weight_kg) > 0,
-        )
-        .map((it) => ({
-          uuid: clientUuid(),
-          residue_type_uuid: it.residue_type_uuid,
-          bag_count: Number(it.bag_count),
-          declared_weight_kg: Number(it.declared_weight_kg),
-        })),
-    }
-
-    const pickup = await createPickup(payload)
-
-    if (photoFile.value) {
-      await uploadPickupAttachment(pickup.uuid, {
+  const completed = await getPosition()
+  const payload = {
+    uuid: clientUuid(),
+    route_uuid: turno.routeToday!.route.uuid,
+    sucursal_uuid: stop.value!.sucursal!.uuid,
+    responsible_uuid: responsibleUuid.value,
+    arrived_at: arrival.value!.at,
+    arrived_lat: arrival.value!.lat,
+    arrived_lng: arrival.value!.lng,
+    completed_at: new Date().toISOString(),
+    completed_lat: completed.lat,
+    completed_lng: completed.lng,
+    signature_data: signatureData.value!,
+    tag_code: tagCode.value,
+    items: items.value
+      .filter(
+        (it) =>
+          it.residue_type_uuid && Number(it.bag_count) > 0 && Number(it.declared_weight_kg) > 0,
+      )
+      .map((it) => ({
         uuid: clientUuid(),
-        type: 'bags_photo',
-        file: photoFile.value,
-      })
-    }
-
-    turno.markCompleted(stop.value!.uuid)
-    result.value = pickup
-    phase.value = 'done'
-  } catch (e) {
-    phase.value = 'capture'
-    submitError.value = errorMessage(e)
+        residue_type_uuid: it.residue_type_uuid,
+        bag_count: Number(it.bag_count),
+        declared_weight_kg: Number(it.declared_weight_kg),
+      })),
   }
+
+  const photo = photoFile.value
+    ? { uuid: clientUuid(), type: 'bags_photo', blob: photoFile.value }
+    : null
+
+  // Always-enqueue (offline-first): la captura se guarda local y se intenta sincronizar
+  // en el acto. Nunca se pierde; si no hay red, queda pendiente y reintenta sola (US3).
+  resultStatus.value = await turno.capture(payload, photo)
+  phase.value = 'done'
 }
 </script>
 
@@ -169,14 +174,13 @@ async function completar(): Promise<void> {
     <!-- Confirmación -->
     <div v-else-if="phase === 'done'" data-test="parada-done" class="text-center">
       <div
-        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700"
+        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl"
+        :class="doneView.cls"
       >
-        ✓
+        {{ doneView.icon }}
       </div>
-      <h2 class="mt-3 text-lg font-semibold text-gray-900">Recolección registrada</h2>
-      <p class="mt-1 text-sm text-gray-500">
-        El troquel se está emitiendo. Su código aparecerá cuando termine el procesamiento.
-      </p>
+      <h2 class="mt-3 text-lg font-semibold text-gray-900">{{ doneView.title }}</h2>
+      <p class="mt-1 text-sm text-gray-500">{{ doneView.text }}</p>
       <button
         type="button"
         data-test="parada-volver"
