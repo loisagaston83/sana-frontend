@@ -28,8 +28,13 @@ export async function createPickup(payload: CreatePickupPayload): Promise<Pickup
 }
 
 /**
- * POST /api/v1/pickups/{uuid}/attachments — sube la foto del retiro (multipart). axios
- * detecta el FormData y fija el Content-Type con boundary; no se setea a mano.
+ * POST /api/v1/pickups/{uuid}/attachments — sube la foto del retiro (multipart).
+ *
+ * El cliente compartido tiene `Content-Type: application/json` por default de instancia.
+ * Si no lo overrideamos, el transformRequest de axios ve ese content-type y serializa el
+ * FormData a JSON (el File se pierde como `{}` → 422 "file required"). Forzando
+ * `multipart/form-data` acá, axios preserva el FormData y su adapter deja que el browser
+ * fije el Content-Type con el boundary correcto.
  */
 export async function uploadPickupAttachment(
   pickupUuid: string,
@@ -40,5 +45,7 @@ export async function uploadPickupAttachment(
   form.append('type', input.type)
   form.append('file', input.file)
 
-  await apiClient.post(`${apiRoutes.pickups}/${pickupUuid}/attachments`, form)
+  await apiClient.post(`${apiRoutes.pickups}/${pickupUuid}/attachments`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
 }
